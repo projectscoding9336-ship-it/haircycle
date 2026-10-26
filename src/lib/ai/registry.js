@@ -713,11 +713,18 @@ export const OPERATIONS = [
       washIntervalDays: f.int('Wash interval (days)', { min: 1, max: 30 }), sunscreen: f.bool('Sunscreen reminder'),
       sunscreenTime: f.time('Sunscreen reminder time'),
     },
-    summary: (v) => `Update preference(s): ${Object.entries(v).map(([k, x]) => `${k} → ${x}`).join(', ')}`,
+    summary: (v) => {
+      const parts = []
+      if (v.theme) parts.push(`theme → ${v.theme}`)
+      if (v.assistantName) parts.push(`assistant name → ${v.assistantName}`)
+      if (v.settingsPatch?.washIntervalDays) parts.push(`wash interval → ${v.settingsPatch.washIntervalDays} days`)
+      if (v.settingsPatch?.reminders) parts.push(`sunscreen reminder → ${v.settingsPatch.reminders.sunscreen ? 'on' : 'off'}`)
+      return `Update preference(s): ${parts.join(', ') || 'none'}`
+    },
     resolve: (state, v) => {
-      const patch = {}
-      if (v.theme) patch.theme = v.theme
-      if (v.assistantName) patch.assistantNameCheck = true
+      const out = {}
+      if (v.theme) out.theme = v.theme
+      if (v.assistantName) out.assistantName = v.assistantName
       const settingsPatch = {}
       if (v.washIntervalDays) settingsPatch.washIntervalDays = v.washIntervalDays
       if (v.sunscreen !== undefined || v.sunscreenTime) {
@@ -727,13 +734,14 @@ export const OPERATIONS = [
           sunscreenTime: v.sunscreenTime || state.settings.reminders.sunscreenTime,
         }
       }
-      return { values: { ...patch, settingsPatch }, errors: [], ambiguities: [] }
+      if (Object.keys(settingsPatch).length) out.settingsPatch = settingsPatch
+      return { values: out, errors: [], ambiguities: [] }
     },
     execute: (state, v) => {
       let next = state
-      if (v.settingsPatch && Object.keys(v.settingsPatch).length) next = A.setSetting(next, v.settingsPatch)
+      if (v.settingsPatch) next = A.setSetting(next, v.settingsPatch)
       if (v.theme) next = A.setSetting(next, { theme: v.theme })
-      if (v.assistantNameCheck && v.assistantName) next = { ...next, ai: { ...next.ai, assistantName: v.assistantName } }
+      if (v.assistantName) next = { ...next, ai: { ...next.ai, assistantName: v.assistantName } }
       return { state: next, result: { text: 'Preferences updated.', ref: null } }
     },
   },
