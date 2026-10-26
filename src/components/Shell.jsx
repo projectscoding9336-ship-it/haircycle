@@ -5,18 +5,22 @@ import { useApp, VISIBLE_NAV } from '../appctx.js'
 import { useStore } from '../store.jsx'
 import { act } from '../lib/act-helper.js'
 import { Modal } from './ui.jsx'
+import {
+  CheckSquare, Droplets, FlaskConical, Flower2, Icon, Lightbulb, Menu, Moon,
+  PanelLeft, PanelLeftClose, Plus, Repeat, Sparkles, Sun, Timer,
+} from './icons.jsx'
 
 export const isStandalone = () =>
   typeof window !== 'undefined' &&
   (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true)
 
 const QUICK_ACTIONS = [
-  { id: 'assistant', icon: '✨', label: 'Ask the assistant', route: 'assistant' },
-  { id: 'wash', icon: '💧', label: 'Log a wash', modal: 'wash' },
-  { id: 'task', icon: '✅', label: 'Add a task', modal: 'task' },
-  { id: 'product', icon: '🧴', label: 'Record a product', modal: 'product' },
-  { id: 'timer', icon: '⏱️', label: 'Start study session', modal: 'timer' },
-  { id: 'habits', icon: '🔁', label: 'Complete a habit', modal: 'habits-quick' },
+  { id: 'assistant', icon: Sparkles, label: 'Ask the assistant', route: 'assistant' },
+  { id: 'wash', icon: Droplets, label: 'Log a wash', modal: 'wash' },
+  { id: 'task', icon: CheckSquare, label: 'Add a task', modal: 'task' },
+  { id: 'product', icon: FlaskConical, label: 'Record a product', modal: 'product' },
+  { id: 'timer', icon: Timer, label: 'Start study session', modal: 'timer' },
+  { id: 'habits', icon: Repeat, label: 'Complete a habit', modal: 'habits-quick' },
 ]
 
 function ThemeToggle({ compact = false }) {
@@ -33,7 +37,7 @@ function ThemeToggle({ compact = false }) {
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title="Toggle light / dark theme"
     >
-      {isDark ? '☀️' : '🌙'} {!compact && <span>Theme</span>}
+      <Icon icon={isDark ? Sun : Moon} size={17} /> {!compact && <span>Theme</span>}
     </button>
   )
 }
@@ -59,7 +63,7 @@ export default function Shell({ children }) {
       {/* ---------- desktop sidebar ---------- */}
       <aside className="sidebar" aria-label="Main navigation">
         <div className="side-brand">
-          <span className="brand-mark" aria-hidden="true">🌸</span>
+          <span className="brand-mark" aria-hidden="true"><Icon icon={Flower2} size={19} /></span>
           {!collapsed && (
             <div className="brand-text">
               <span className="brand-name">HairCycle Life</span>
@@ -70,14 +74,14 @@ export default function Shell({ children }) {
         <nav className="side-nav">
           {nav.map((n) => (
             <button key={n.id} type="button" className={`side-item ${route === n.id ? 'on' : ''}`} onClick={() => go(n.id)} title={n.label}>
-              <span className="side-icon" aria-hidden="true">{n.icon}</span>
+              <span className="side-icon" aria-hidden="true"><Icon icon={n.icon} size={18} /></span>
               {!collapsed && <span className="side-label">{n.label}</span>}
             </button>
           ))}
         </nav>
         <div className="side-footer">
           <button type="button" className="btn btn-primary btn-block" onClick={() => setQuickOpen(true)}>
-            ＋ Quick add
+            <Icon icon={Plus} size={17} /> Quick add
           </button>
           <ThemeToggle />
           <button
@@ -86,7 +90,7 @@ export default function Shell({ children }) {
             onClick={() => act(store, 'setSetting', { sidebarCollapsed: !collapsed })}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            {collapsed ? '»' : '«'} {!collapsed && <span>Collapse</span>}
+            <Icon icon={collapsed ? PanelLeft : PanelLeftClose} size={17} /> {!collapsed && <span>Collapse</span>}
           </button>
         </div>
       </aside>
@@ -94,13 +98,13 @@ export default function Shell({ children }) {
       {/* ---------- mobile top bar ---------- */}
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark small" aria-hidden="true">🌸</span>
+          <span className="brand-mark small" aria-hidden="true"><Icon icon={Flower2} size={16} /></span>
           <span className="brand-name">HairCycle Life</span>
         </div>
         <div className="topbar-actions">
           <ThemeToggle compact />
           <button type="button" className="btn btn-primary topbar-cta" onClick={() => setQuickOpen(true)}>
-            ＋
+            <Icon icon={Plus} size={19} />
             <span className="sr-only">Quick add</span>
           </button>
         </div>
@@ -113,12 +117,12 @@ export default function Shell({ children }) {
       <nav className="tabbar" aria-label="Main navigation">
         {mobilePrimary.map((n) => (
           <button key={n.id} type="button" className={`tab ${route === n.id ? 'on' : ''}`} onClick={() => onNav(n.id)}>
-            <span className="tab-icon" aria-hidden="true">{n.icon}</span>
+            <span className="tab-icon" aria-hidden="true"><Icon icon={n.icon} size={19} /></span>
             <span className="tab-label">{n.label}</span>
           </button>
         ))}
         <button type="button" className={`tab ${moreActive || moreOpen ? 'on' : ''}`} onClick={() => setMoreOpen(true)}>
-          <span className="tab-icon" aria-hidden="true">☰</span>
+          <span className="tab-icon" aria-hidden="true"><Icon icon={Menu} size={19} /></span>
           <span className="tab-label">More</span>
         </button>
       </nav>
@@ -129,14 +133,15 @@ export default function Shell({ children }) {
           <div className="more-grid">
             {nav.map((n) => (
               <button key={n.id} type="button" className={`more-item ${route === n.id ? 'on' : ''}`} onClick={() => onNav(n.id)}>
-                <span className="more-icon" aria-hidden="true">{n.icon}</span>
+                <span className="more-icon" aria-hidden="true"><Icon icon={n.icon} size={20} /></span>
                 <span>{n.label}</span>
               </button>
             ))}
           </div>
           {!isStandalone() && (
             <p className="hint install-hint">
-              💡 Tip: in Chrome, open the ⋮ menu and choose <em>Add to Home screen</em> to install HairCycle Life as an app.
+              <Lightbulb size={14} style={{ verticalAlign: '-2px' }} /> Tip: in your browser menu, choose{' '}
+              <em>Add to Home screen</em> to install HairCycle Life as an app.
             </p>
           )}
         </Modal>
@@ -162,7 +167,7 @@ export default function Shell({ children }) {
                   openModal(q.modal)
                 }}
               >
-                <span className="quick-icon" aria-hidden="true">{q.icon}</span>
+                <span className="quick-icon" aria-hidden="true"><Icon icon={q.icon} size={19} /></span>
                 <span>{q.label}</span>
               </button>
             ))}

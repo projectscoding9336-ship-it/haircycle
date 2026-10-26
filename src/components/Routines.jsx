@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useStore } from '../store.jsx'
 import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, Menu, MenuItem, Modal, Progress, Select, Stepper, TextArea, TextInput, useUI } from './ui.jsx'
+import { ListChecks } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import { ROUTINE_CATEGORIES } from '../lib/model.js'
 import { formatTime, todayISO } from '../lib/dates.js'
@@ -109,7 +110,7 @@ function StepModal({ routineId, step, onClose }) {
       </div>
       <Field label="Reminder">
         <Chip on={f.reminder} onClick={() => set({ reminder: !f.reminder })}>
-          {f.reminder ? '🔔 Remind me at this time' : 'No reminder'}
+          {f.reminder ? 'Remind me at this time' : 'No reminder'}
         </Chip>
         {f.reminder && !f.time && <span className="field-hint">Set a "usual time" above so the reminder knows when to fire.</span>}
       </Field>
@@ -162,7 +163,7 @@ export default function Routines({ cats, title, hint }) {
       </div>
 
       {routines.length === 0 && (
-        <EmptyState icon="☑️" title="No routines here yet" text="Create a routine and add steps — complete, skip, reorder and edit them any time." />
+        <EmptyState icon={ListChecks} title="No routines here yet" text="Create a routine and add steps — complete, skip, reorder and edit them any time." />
       )}
 
       {routines.map((r) => {
@@ -190,7 +191,7 @@ export default function Routines({ cats, title, hint }) {
                   s.time ? formatTime(s.time) : null,
                   s.durationMin ? `${s.durationMin} min` : null,
                   product ? product.name : null,
-                  s.reminder ? '🔔' : null,
+                  s.reminder ? 'reminder' : null,
                   s.frequency || null,
                 ]
                   .filter(Boolean)

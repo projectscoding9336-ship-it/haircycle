@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, Menu, MenuItem, Modal, Segmented, Stepper, Tabs, TextArea, TextInput, useUI } from './ui.jsx'
+import { ArtStudy } from './Art.jsx'
+import { AlertTriangle, Layers, Plus, Repeat } from './icons.jsx'
 import Timer from './Timer.jsx'
 import { act } from '../lib/act-helper.js'
 import { HABIT_COLORS, PRIORITIES, STUDY_TYPES } from '../lib/model.js'
@@ -69,7 +71,7 @@ function ItemRow({ item, subject }) {
           {item.topic && <span>{item.topic}</span>}
           {item.dueDate && <span className={item.dueDate < todayISO() && !item.done ? 'overdue-text' : ''}>{relDays(item.dueDate)}</span>}
           {item.estMinutes ? <span>≈{item.estMinutes} min</span> : null}
-          {item.recurrence ? <span>🔁 weekly</span> : null}
+          {item.recurrence ? <span className="row gap-sm"><Repeat size={13} /> weekly</span> : null}
         </div>
         {item.notes && <p className="muted-sm">{item.notes}</p>}
         {open && (
@@ -136,15 +138,15 @@ function PlanTab() {
         <p className="muted-sm">
           {items.length === 0 ? 'Plan chapters, assignments, revision and exams — then break them down.' : `${active.length} active item(s), ${done.length} completed`}
         </p>
-        <Btn variant="primary" size="sm" onClick={() => openModal('studyItem')}>＋ Add study item</Btn>
+        <Btn variant="primary" size="sm" onClick={() => openModal('studyItem')}><Plus size={15} /> Add study item</Btn>
       </div>
       {items.length === 0 && (
-        <EmptyState icon="📖" title="Your study plan is empty" text="Add subjects and items, or start a focus session to log study time.">
+        <EmptyState art={<ArtStudy />} title="Your study plan is empty" text="Add subjects and items, or start a focus session to log study time.">
           <Btn variant="primary" onClick={() => openModal('studyItem')}>Add your first item</Btn>
         </EmptyState>
       )}
-      {group('⚠️ Overdue', overdue)}
-      {group('📌 Today', rest.filter((i) => due(i) === today))}
+      {group('Overdue', overdue)}
+      {group('Today', rest.filter((i) => due(i) === today))}
       {group('Tomorrow', rest.filter((i) => due(i) === addDays(today, 1)))}
       {group('This week', rest.filter((i) => due(i) > addDays(today, 1) && due(i) <= addDays(today, 7)))}
       {group('Later', rest.filter((i) => due(i) > addDays(today, 7)))}
@@ -227,7 +229,7 @@ function SubjectsTab() {
         <Btn variant="primary" size="sm" onClick={() => setModal({})}>＋ Add subject</Btn>
       </div>
       {subjects.length === 0 ? (
-        <EmptyState icon="🎨" title="No subjects yet" text="Subjects group your items and color-code them in lists." />
+        <EmptyState icon={Layers} title="No subjects yet" text="Subjects group your items and color-code them in lists." />
       ) : (
         <ul className="list">
           {subjects.map((s) => {
@@ -383,11 +385,18 @@ export default function Study() {
       <header className="page-head">
         <div>
           <h1 className="page-title">Study Planner</h1>
-          <p className="page-sub">
-            {overdue.length > 0 ? `⚠️ ${overdue.length} overdue item(s) — reschedule without guilt.` : 'Plan, focus and track your study time honestly.'}
+          <p className="page-sub row gap-sm">
+            {overdue.length > 0 ? (
+              <>
+                <AlertTriangle size={14} style={{ verticalAlign: '-2px', color: 'var(--danger)' }} />
+                {overdue.length} overdue item(s) — reschedule without guilt.
+              </>
+            ) : (
+              'Plan, focus and track your study time honestly.'
+            )}
           </p>
         </div>
-        <Btn variant="primary" onClick={() => openModal('studyItem')}>＋ Add item</Btn>
+        <Btn variant="primary" onClick={() => openModal('studyItem')}><Plus size={16} /> Add item</Btn>
       </header>
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
       {tab === 'plan' && <PlanTab />}

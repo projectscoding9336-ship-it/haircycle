@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { Badge, Btn, Card, CheckRow, Field, IconBtn, Modal, Segmented, Stepper, TextInput, useUI } from './ui.jsx'
+import { Download, Lightbulb, Upload } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import { APP_NAME, BACKUP_KEY, migrate, WIDGET_LABELS } from '../lib/model.js'
 import { exportJSON, importJSON, eraseAll, storedBytes } from '../lib/persist.js'
@@ -112,8 +113,8 @@ function DataSection() {
       <p className="muted-sm mt-sm">Storage used: ~{Math.round(storedBytes() / 1024)} KB</p>
 
       <div className="row gap wrap mt-sm">
-        <Btn variant="primary" size="sm" onClick={onExport}>⬇ Export backup (JSON)</Btn>
-        <Btn variant="soft" size="sm" onClick={() => fileRef.current?.click()}>⬆ Import backup</Btn>
+        <Btn variant="primary" size="sm" onClick={onExport}><Download size={15} /> Export backup (JSON)</Btn>
+        <Btn variant="soft" size="sm" onClick={() => fileRef.current?.click()}><Upload size={15} /> Import backup</Btn>
         {hasMigrationBackup && (
           <Btn
             variant="ghost"
@@ -223,7 +224,7 @@ function RemindersSection() {
   const test = () => {
     if (supported && Notification.permission === 'granted') {
       try {
-        new Notification('HairCycle Life', { body: 'Test reminder — looks good! 🎉' })
+        new Notification('HairCycle Life', { body: 'Test reminder — looks good!' })
         toast('Test notification sent')
       } catch {
         toast('Could not show a system notification here.', { tone: 'error' })
@@ -275,9 +276,9 @@ export default function Settings() {
         <Field label="Theme">
           <Segmented
             options={[
-              { id: 'light', label: '☀️ Light' },
-              { id: 'dark', label: '🌙 Dark' },
-              { id: 'system', label: '⚙️ System' },
+              { id: 'light', label: 'Light' },
+              { id: 'dark', label: 'Dark' },
+              { id: 'system', label: 'System' },
             ]}
             value={s.theme}
             onChange={(v) => act(store, 'setSetting', { theme: v })}
@@ -347,8 +348,8 @@ export default function Settings() {
         </ul>
         {!isStandalone() && (
           <p className="muted-sm">
-            💡 To install: in Chrome on Android, open the ⋮ menu → <em>Add to Home screen</em>. On desktop Chrome, click the install icon in the
-            address bar. Installing gives faster loading and offline support.
+            <Lightbulb size={14} style={{ verticalAlign: '-2px' }} /> To install: in your browser menu, choose <em>Add to Home screen</em>.
+            Installing gives faster loading and offline support.
           </p>
         )}
         <p className="fineprint mt-sm">

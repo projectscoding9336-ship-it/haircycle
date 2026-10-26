@@ -8,6 +8,10 @@ import { act } from '../lib/act-helper.js'
 import { dayBadges, EVENT_TYPES, eventsForDay } from '../lib/events.js'
 import { addDays, compareISO, formatDate, formatTime, monthMatrix, relDays, todayISO } from '../lib/dates.js'
 import { habitDoneOn, habitTarget } from '../lib/stats.js'
+import { BookOpen, Check, CheckSquare, Droplets, Icon, ListChecks, Minus, Plus, Repeat } from './icons.jsx'
+
+// Icon per event type (kept out of the pure events lib on purpose).
+const TYPE_ICONS = { wash: Droplets, task: CheckSquare, study: BookOpen, habit: Repeat, routine: ListChecks }
 
 const VIEWS = [
   { id: 'month', label: 'Month' },
@@ -33,20 +37,20 @@ function DayPanel({ iso, onClose }) {
 
       {(washes.length > 0 || planned) && (
         <section className="day-section">
-          <h3 className="day-sec-title">💧 Hair washes</h3>
+          <h3 className="day-sec-title"><Droplets size={15} /> Hair washes</h3>
           {washes.map((e) => (
             <button key={e.id} type="button" className="row-link" onClick={() => openModal('wash', { wash: e.ref })}>
-              <span>💧 {e.time ? `${formatTime(e.time)} · ` : ''}{e.ref.scalpType !== 'Not sure' ? `${e.ref.scalpType} scalp` : 'Wash record'}</span>
+              <span><Droplets size={14} style={{ verticalAlign: '-2px' }} /> {e.time ? `${formatTime(e.time)} · ` : ''}{e.ref.scalpType !== 'Not sure' ? `${e.ref.scalpType} scalp` : 'Wash record'}</span>
               <span className="chev">›</span>
             </button>
           ))}
-          <Btn variant="soft" size="sm" onClick={() => openModal('wash', { date: iso })}>＋ Log wash on this date</Btn>
+          <Btn variant="soft" size="sm" onClick={() => openModal('wash', { date: iso })}><Plus size={15} /> Log wash on this date</Btn>
         </section>
       )}
 
       {tasks.length > 0 && (
         <section className="day-section">
-          <h3 className="day-sec-title">✅ Tasks & appointments</h3>
+          <h3 className="day-sec-title"><CheckSquare size={15} /> Tasks & appointments</h3>
           {tasks.map((e) => (
             <div key={e.id} className={`day-row ${e.done ? 'done' : ''}`}>
               <button
@@ -55,7 +59,7 @@ function DayPanel({ iso, onClose }) {
                 onClick={() => act(store, 'toggleTaskDone', e.ref.id, e.date)}
                 aria-label={e.done ? 'Mark not done' : 'Mark done'}
               >
-                {e.done ? '✓' : ''}
+                {e.done ? <Check size={13} strokeWidth={2.5} /> : ''}
               </button>
               <span className="day-row-main">
                 <span className={e.done ? 'strike' : ''}>{e.title}</span>
@@ -74,7 +78,7 @@ function DayPanel({ iso, onClose }) {
 
       {study.length > 0 && (
         <section className="day-section">
-          <h3 className="day-sec-title">📖 Study</h3>
+          <h3 className="day-sec-title"><BookOpen size={15} /> Study</h3>
           {study.map((e) => (
             <div key={e.id} className={`day-row ${e.done ? 'done' : ''}`}>
               <button
@@ -83,7 +87,7 @@ function DayPanel({ iso, onClose }) {
                 onClick={() => act(store, 'toggleStudyItem', e.ref.id)}
                 aria-label={e.done ? 'Mark not done' : 'Mark done'}
               >
-                {e.done ? '✓' : ''}
+                {e.done ? <Check size={13} strokeWidth={2.5} /> : ''}
               </button>
               <span className="day-row-main">
                 <span className={e.done ? 'strike' : ''}>{e.title}</span>
@@ -97,7 +101,7 @@ function DayPanel({ iso, onClose }) {
 
       {habits.length > 0 && (
         <section className="day-section">
-          <h3 className="day-sec-title">🔁 Habits</h3>
+          <h3 className="day-sec-title"><Repeat size={15} /> Habits</h3>
           {habits.map((e) => {
             const done = habitDoneOn(e.ref, iso)
             const target = habitTarget(e.ref)
@@ -111,13 +115,13 @@ function DayPanel({ iso, onClose }) {
                 </span>
                 {target > 1 ? (
                   <span className="row gap-sm">
-                    <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', e.ref.id, iso, -1)} aria-label="Decrease">−</button>
+                    <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', e.ref.id, iso, -1)} aria-label="Decrease"><Icon icon={Minus} size={14} /></button>
                     <span className="habit-count">{value}/{target}</span>
-                    <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', e.ref.id, iso, 1)} aria-label="Increase">＋</button>
+                    <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', e.ref.id, iso, 1)} aria-label="Increase"><Plus size={14} /></button>
                   </span>
                 ) : (
                   <button type="button" className={`btn-check ${done ? 'on' : ''}`} onClick={() => act(store, 'setHabitCheckin', e.ref.id, iso, done ? null : true)} aria-label="Toggle habit">
-                    {done ? '✓' : ''}
+                    {done ? <Check size={15} strokeWidth={2.5} /> : ''}
                   </button>
                 )}
               </div>
@@ -128,7 +132,7 @@ function DayPanel({ iso, onClose }) {
 
       {routines.length > 0 && (
         <section className="day-section">
-          <h3 className="day-sec-title">✓ Routines</h3>
+          <h3 className="day-sec-title"><ListChecks size={15} /> Routines</h3>
           {routines.map((e) => (
             <button
               key={e.id}
@@ -146,10 +150,10 @@ function DayPanel({ iso, onClose }) {
       {events.length === 0 && <p className="muted-sm">Nothing on this date.</p>}
 
       <div className="row gap wrap mt-sm">
-        <Btn variant="soft" size="sm" onClick={() => openModal('task', { occurrenceDate: iso })}>＋ Task</Btn>
-        <Btn variant="soft" size="sm" onClick={() => openModal('wash', { date: iso })}>＋ Wash</Btn>
-        <Btn variant="soft" size="sm" onClick={() => openModal('studyItem', { defaultDate: iso })}>＋ Study</Btn>
-        <Btn variant="soft" size="sm" onClick={() => openModal('journal', { date: iso })}>＋ Journal</Btn>
+        <Btn variant="soft" size="sm" onClick={() => openModal('task', { occurrenceDate: iso })}><Plus size={15} /> Task</Btn>
+        <Btn variant="soft" size="sm" onClick={() => openModal('wash', { date: iso })}><Plus size={15} /> Wash</Btn>
+        <Btn variant="soft" size="sm" onClick={() => openModal('studyItem', { defaultDate: iso })}><Plus size={15} /> Study</Btn>
+        <Btn variant="soft" size="sm" onClick={() => openModal('journal', { date: iso })}><Plus size={15} /> Journal</Btn>
       </div>
     </Modal>
   )
@@ -213,14 +217,14 @@ export default function CalendarPage() {
           <h1 className="page-title">Calendar</h1>
           <p className="page-sub">Everything in one place — washes, tasks, study, habits and routines.</p>
         </div>
-        <Btn variant="primary" onClick={() => openModal('task', { occurrenceDate: today })}>＋ Task</Btn>
+        <Btn variant="primary" onClick={() => openModal('task', { occurrenceDate: today })}><Plus size={16} /> Task</Btn>
       </header>
 
       <div className="cal-filter-row">
         <Chip on={filters.size === 0} onClick={() => setFilters(new Set())}>All</Chip>
         {EVENT_TYPES.map((t) => (
           <Chip key={t.id} on={filters.has(t.id)} onClick={() => toggleFilter(t.id)}>
-            {t.symbol} {t.label}
+            <Icon icon={TYPE_ICONS[t.id]} size={14} /> {t.label}
           </Chip>
         ))}
       </div>
@@ -254,19 +258,19 @@ export default function CalendarPage() {
                   <button key={iso} type="button" className={`cal-cell multi ${isToday ? 'is-today' : ''}`} onClick={() => setSelected(iso)} aria-label={`${iso} — ${evts.length} event(s)`}>
                     <span className="cal-daynum">{Number(iso.slice(8, 10))}</span>
                     <span className="cal-mini-badges">
-                      {b.wash > 0 && <span className="mb wash" title={`${b.wash} wash(es)`}>💧{b.wash > 1 ? b.wash : ''}</span>}
+                      {b.wash > 0 && <span className="mb wash" title={`${b.wash} wash(es)`}><Droplets size={11} />{b.wash > 1 ? b.wash : ''}</span>}
                       {b.planned && <span className="mb planned" title="Planned wash">○</span>}
-                      {taskTotal > 0 && <span className={`mb task ${b.taskDone === taskTotal ? 'full' : ''}`} title={`${b.taskDone}/${taskTotal} tasks`}>✓{taskTotal}</span>}
-                      {b.study > 0 && <span className="mb study" title={`${b.study} study item(s)`}>📖</span>}
-                      {b.habit > 0 && <span className={`mb habit ${b.habitDone === b.habit ? 'full' : ''}`} title={`${b.habitDone}/${b.habit} habits`}>🔁</span>}
-                      {b.routine > 0 && <span className={`mb routine ${b.routineDone === b.routine ? 'full' : ''}`} title="Routines">☰</span>}
+                      {taskTotal > 0 && <span className={`mb task ${b.taskDone === taskTotal ? 'full' : ''}`} title={`${b.taskDone}/${taskTotal} tasks`}><Check size={11} />{taskTotal}</span>}
+                      {b.study > 0 && <span className="mb study" title={`${b.study} study item(s)`}><BookOpen size={11} /></span>}
+                      {b.habit > 0 && <span className={`mb habit ${b.habitDone === b.habit ? 'full' : ''}`} title={`${b.habitDone}/${b.habit} habits`}><Repeat size={11} /></span>}
+                      {b.routine > 0 && <span className={`mb routine ${b.routineDone === b.routine ? 'full' : ''}`} title="Routines"><ListChecks size={11} /></span>}
                     </span>
                   </button>
                 )
               })}
             </div>
             <div className="cal-legend wrap">
-              <span>💧 wash</span><span>○ planned</span><span>✓ tasks (done/total)</span><span>📖 study</span><span>🔁 habits</span><span>☰ routines</span>
+              <span><Droplets size={13} /> wash</span><span>○ planned</span><span><Check size={13} /> tasks (done/total)</span><span><BookOpen size={13} /> study</span><span><Repeat size={13} /> habits</span><span><ListChecks size={13} /> routines</span>
             </div>
           </>
         )}
@@ -281,12 +285,12 @@ export default function CalendarPage() {
                   <span className="muted-sm">{relDays(iso)}</span>
                 </span>
                 <span className="agenda-body wrap">
-                  {dayBadges(evts).wash > 0 && <Badge>💧 {dayBadges(evts).wash}</Badge>}
+                  {dayBadges(evts).wash > 0 && <Badge><Droplets size={13} /> {dayBadges(evts).wash}</Badge>}
                   {dayBadges(evts).planned && <Badge tone="warn">○ planned</Badge>}
-                  {dayBadges(evts).task > 0 && <Badge tone="soft">✓ {dayBadges(evts).taskDone}/{dayBadges(evts).task}</Badge>}
-                  {dayBadges(evts).study > 0 && <Badge tone="soft">📖 {dayBadges(evts).study}</Badge>}
-                  {dayBadges(evts).habit > 0 && <Badge tone="soft">🔁 {dayBadges(evts).habitDone}/{dayBadges(evts).habit}</Badge>}
-                  {dayBadges(evts).routine > 0 && <Badge tone="soft">☰ {dayBadges(evts).routine}</Badge>}
+                  {dayBadges(evts).task > 0 && <Badge tone="soft"><Check size={13} /> {dayBadges(evts).taskDone}/{dayBadges(evts).task}</Badge>}
+                  {dayBadges(evts).study > 0 && <Badge tone="soft"><BookOpen size={13} /> {dayBadges(evts).study}</Badge>}
+                  {dayBadges(evts).habit > 0 && <Badge tone="soft"><Repeat size={13} /> {dayBadges(evts).habitDone}/{dayBadges(evts).habit}</Badge>}
+                  {dayBadges(evts).routine > 0 && <Badge tone="soft"><ListChecks size={13} /> {dayBadges(evts).routine}</Badge>}
                 </span>
                 <span className="chev" aria-hidden="true">›</span>
               </button>

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, EmptyState, Menu, MenuItem, Select, TextInput, useUI } from './ui.jsx'
+import { FlaskConical, AlertTriangle } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import { PRODUCT_CATEGORIES, PRODUCT_STATUS } from '../lib/model.js'
 import { daysBetween, todayISO } from '../lib/dates.js'
@@ -101,7 +102,7 @@ export default function Products({ presetCategory = '' }) {
       </div>
 
       {list.length === 0 ? (
-        <EmptyState icon="🧴" title="No products found" text={store.state.products.length ? 'Try clearing the filters.' : 'Record the products you actually use — shampoo, conditioner, skincare, anything.'}>
+        <EmptyState icon={FlaskConical} title="No products found" text={store.state.products.length ? 'Try clearing the filters.' : 'Record the products you actually use — shampoo, conditioner, skincare, anything.'}>
           {!store.state.products.length && <Btn variant="primary" onClick={() => openModal('product')}>Add your first product</Btn>}
         </EmptyState>
       ) : (
@@ -125,7 +126,7 @@ export default function Products({ presetCategory = '' }) {
                     {p.frequency && <Badge tone="soft">{p.frequency}</Badge>}
                     <span className="muted-sm">added {p.addedDate}{used ? ` · used ${used}×` : ''}</span>
                   </span>
-                  {p.reactions && <span className="muted-sm ellipsis">⚠️ {p.reactions}</span>}
+                  {p.reactions && <span className="muted-sm ellipsis row gap-sm"><AlertTriangle size={13} style={{ color: 'var(--gold)' }} /> {p.reactions}</span>}
                 </button>
                 <span className="row gap-sm">
                   <button type="button" className="btn-mini" onClick={() => toggleStatus(p)}>

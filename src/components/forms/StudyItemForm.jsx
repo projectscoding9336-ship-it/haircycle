@@ -110,7 +110,7 @@ export default function StudyItemForm({ item, defaultDate }) {
       <Field label="Repeat weekly (optional)" hint="Useful for revision reminders. Each weekly occurrence shows in the calendar.">
         <div className="row gap">
           <Chip on={f.recWeekly} onClick={() => set({ recWeekly: !f.recWeekly })}>
-            {f.recWeekly ? '🔁 Weekly revision' : 'No repeat'}
+            {f.recWeekly ? 'Weekly revision' : 'No repeat'}
           </Chip>
           {f.recWeekly && <TextInput type="date" className="input inline" value={f.recUntil} onChange={(e) => set({ recUntil: e.target.value })} aria-label="Repeat until" />}
         </div>

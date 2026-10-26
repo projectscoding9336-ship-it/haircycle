@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, Chip, EmptyState, Menu, MenuItem, Modal, Tabs, useUI } from './ui.jsx'
+import { ArtSprout } from './Art.jsx'
+import { Flame } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import { DAY_NAMES } from '../lib/model.js'
 import { addDays, formatDate, todayISO, weekDays, compareISO } from '../lib/dates.js'
@@ -91,7 +93,7 @@ function HistoryModal({ habit, onClose }) {
   return (
     <div className="stack">
       <div className="stat-strip">
-        <div className="mini-stat"><span className="stat-label">Current streak</span><strong>🔥 {streak}</strong></div>
+        <div className="mini-stat"><span className="stat-label">Current streak</span><strong><Flame size={15} style={{ verticalAlign: '-2px' }} /> {streak}</strong></div>
         <div className="mini-stat"><span className="stat-label">30-day consistency</span><strong>{c ? `${c.rate}%` : '—'}</strong></div>
         <div className="mini-stat"><span className="stat-label">Total check-ins</span><strong>{total}</strong></div>
       </div>
@@ -155,7 +157,7 @@ function HabitCard({ habit, onHistory }) {
           <p className="muted-sm">
             {freqLabel(habit)}
             {habit.paused ? ' · paused' : ''}
-            {streak > 0 && !habit.paused ? ` · 🔥 ${streak} streak` : ''}
+            {streak > 0 && !habit.paused ? ` · ${streak} streak` : ''}
             {` · ${wp.label}`}
           </p>
         </div>
@@ -201,12 +203,12 @@ export default function Habits() {
 
       <div className="stat-strip">
         <div className="mini-stat"><span className="stat-label">Done today</span><strong>{doneToday}/{todays.length}</strong></div>
-        <div className="mini-stat"><span className="stat-label">Best current streak</span><strong>🔥 {bestStreak}</strong></div>
+        <div className="mini-stat"><span className="stat-label">Best current streak</span><strong><Flame size={15} style={{ verticalAlign: '-2px' }} /> {bestStreak}</strong></div>
         <div className="mini-stat"><span className="stat-label">Active habits</span><strong>{active.filter((h) => !h.paused).length}</strong></div>
       </div>
 
       {active.length === 0 && (
-        <EmptyState icon="🌱" title="No habits yet" text="Ideas: reading, water, language practice, journaling, tidying your desk, practising a skill. Pick something small.">
+        <EmptyState art={<ArtSprout />} title="No habits yet" text="Ideas: reading, water, language practice, journaling, tidying your desk, practising a skill. Pick something small.">
           <Btn variant="primary" onClick={() => openModal('habit')}>Create your first habit</Btn>
         </EmptyState>
       )}

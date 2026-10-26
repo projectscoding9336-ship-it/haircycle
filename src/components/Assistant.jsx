@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, IconBtn, Select, Tabs, TextInput, useUI } from './ui.jsx'
+import { ArtAssistant } from './Art.jsx'
+import { AlertTriangle, Download, FileText, Icon, Lock, Pencil, Shield, Sparkles, Square, Trash2, X } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import * as A from '../lib/actions.js'
 import { uid } from '../lib/id.js'
@@ -59,7 +61,7 @@ function Message({ m, streaming, onStop }) {
         {streaming && <span className="caret" aria-hidden="true" />}
         {streaming && onStop && (
           <button type="button" className="btn-mini stop-btn" onClick={onStop}>
-            ⏹ Stop
+            <Icon icon={Square} size={12} strokeWidth={2.5} /> Stop
           </button>
         )}
       </div>
@@ -217,7 +219,7 @@ export default function Assistant() {
       store.replace(res.stateAfter)
       if (res.error) {
         if (res.error.code === 'aborted') {
-          append('note', '⏹ Stopped — nothing was changed.')
+          append('note', 'Stopped — nothing was changed.')
         } else {
           append('assistant', res.error.message)
           setError({ ...res.error, retryText: text })
@@ -225,18 +227,18 @@ export default function Assistant() {
       } else {
         if (res.reply) append('assistant', res.reply)
         if (res.parseWarning) append('note', res.parseWarning)
-        if (res.executed) append('note', `✅ Done — ${res.executed.text}`)
-        if (res.pending) append('note', '🔏 I\'ve prepared that action — it needs your confirmation below.')
+        if (res.executed) append('note', `Done — ${res.executed.text}`)
+        if (res.pending) append('note', 'I\'ve prepared that action — it needs your confirmation below.')
         if (res.proposal && !res.proposal.valid) {
           if (res.proposal.errors.length) {
-            res.proposal.errors.forEach((e) => append('note', `⚠️ ${e}`))
+            res.proposal.errors.forEach((e) => append('note', `Needs fixing: ${e}`))
           } else if (res.proposal.missing.length) {
             setProposalCard({ raw: { action: res.proposal.actionId, args: res.proposal.args }, validated: res.proposal, formValues: {}, busy: false })
           }
         }
       }
     } catch (e) {
-      append('note', `⚠️ Something went wrong: ${e?.message || 'unknown error'}. Nothing was changed.`)
+      append('note', `Something went wrong: ${e?.message || 'unknown error'}. Nothing was changed.`)
     } finally {
       setSending(false)
       setStreamText('')
@@ -255,15 +257,15 @@ export default function Assistant() {
       if (vp.sensitivity === 'sensitive') {
         const { state: s2 } = createPendingFromProposal(store.state, vp)
         store.replace(s2)
-        append('note', '🔏 Prepared — please confirm below.')
+        append('note', 'Prepared — please confirm below.')
       } else {
         const r = executeValidated(store.state, vp)
         store.replace(r.state)
         if (r.ok) {
-          append('note', `✅ Done — ${r.executed.text}`)
+          append('note', `Done — ${r.executed.text}`)
           toast('Done')
         } else {
-          append('note', `⚠️ ${r.error}`)
+          append('note', `Action failed: ${r.error}`)
         }
       }
       setProposalCard(null)
@@ -287,10 +289,10 @@ export default function Assistant() {
     const r = confirmPending(store.state, p.id)
     store.replace(r.state)
     if (r.ok) {
-      append('note', `✅ Done — ${r.result.text}`)
+      append('note', `Done — ${r.result.text}`)
       toast('Done')
     } else {
-      append('note', `⚠️ ${r.error}`)
+      append('note', `Action failed: ${r.error}`)
     }
   }
 
@@ -353,7 +355,7 @@ export default function Assistant() {
     <div className="page assistant-page">
       <header className="page-head">
         <div>
-          <h1 className="page-title">✨ {ai.assistantName || 'Lumi'}</h1>
+          <h1 className="page-title row gap-sm"><Sparkles size={20} style={{ color: 'var(--rose)' }} /> {ai.assistantName || 'Lumi'}</h1>
           <p className="page-sub">
             {readiness.mode === 'mock' ? 'Offline demo mode' : readiness.mode === 'proxy' ? 'Connected through your site proxy' : 'Direct (testing) mode'}
             {' · '}can see {enabledCount}/10 areas · actions you approve are logged
@@ -401,7 +403,7 @@ export default function Assistant() {
                 />
               )}
               {retention && persisted && (
-                <IconBtn label="Delete this conversation" onClick={deleteCurrentChat}>🗑️</IconBtn>
+                <IconBtn label="Delete this conversation" onClick={deleteCurrentChat}><Trash2 size={16} /></IconBtn>
               )}
             </span>
           </div>
@@ -412,7 +414,7 @@ export default function Assistant() {
           <Card className="chat-card">
             <div className="chat-scroll" role="log" aria-live="polite">
               {messages.length === 0 && !sending && (
-                <EmptyState icon="✨" title={`Hi! I'm ${ai.assistantName || 'Lumi'}`} text="A calm helper for your hair care, routines, study and habits. Try one of these, or just type below — I'll always ask before doing anything sensitive.">
+                <EmptyState art={<ArtAssistant />} title={`Hi! I'm ${ai.assistantName || 'Lumi'}`} text="A calm helper for your hair care, routines, study and habits. Try one of these, or just type below — I'll always ask before doing anything sensitive.">
                   <div className="chips">
                     {SUGGESTIONS.map((s) => (
                       <Chip key={s} onClick={() => send(s)}>
@@ -431,7 +433,7 @@ export default function Assistant() {
 
               {proposalCard && (
                 <div className="proposal-card">
-                  <p className="proposal-title">📝 {proposalCard.validated.label || proposalCard.validated.actionId}</p>
+                  <p className="proposal-title row gap-sm"><FileText size={15} /> {proposalCard.validated.label || proposalCard.validated.actionId}</p>
                   {proposalCard.validated.errors.length > 0 && (
                     <ul className="error-list">
                       {proposalCard.validated.errors.map((e, i) => (
@@ -463,7 +465,7 @@ export default function Assistant() {
 
               {pendings.map((p) => (
                 <div key={p.id} className="confirm-card">
-                  <p className="confirm-title">🔏 Please confirm — this is a sensitive action</p>
+                  <p className="confirm-title row gap-sm"><Lock size={15} /> Please confirm — this is a sensitive action</p>
                   <p className="confirm-summary">{p.summary}</p>
                   <p className="muted-sm">Prepared {timeLabel(p.createdAt)} · expires {timeLabel(p.expiresAt)} · if anything changes in the meantime I'll re-check and ask again.</p>
                   <div className="row gap-sm mt-sm">
@@ -479,7 +481,7 @@ export default function Assistant() {
 
               {error && (
                 <div className="error-banner">
-                  <span>⚠️ {error.message}</span>
+                  <span className="row gap-sm"><AlertTriangle size={15} /> {error.message}</span>
                   <Btn variant="ghost" size="sm" onClick={() => send(error.retryText)}>
                     Retry
                   </Btn>
@@ -510,7 +512,7 @@ export default function Assistant() {
                 aria-label="Message the assistant"
               />
               {sending ? (
-                <Btn variant="ghost" onClick={stop}>⏹ Stop</Btn>
+                <Btn variant="ghost" onClick={stop}><Square size={12} strokeWidth={2.5} /> Stop</Btn>
               ) : (
                 <Btn variant="primary" type="submit" disabled={!input.trim() || !ai.enabled}>
                   Send
@@ -531,7 +533,7 @@ export default function Assistant() {
           <Card
             title="Activity log"
             sub={`${audit.length} recorded event(s) — append-only. Actions show what was requested, whether it was confirmed, and the real outcome.`}
-            actions={<Btn variant="soft" size="sm" onClick={exportAudit}>⬇ Export</Btn>}
+            actions={<Btn variant="soft" size="sm" onClick={exportAudit}><Download size={14} /> Export</Btn>}
           >
             <div className="chips mb-sm">
               {[

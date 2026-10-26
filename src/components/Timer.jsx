@@ -5,6 +5,7 @@ import { useStore } from '../store.jsx'
 import { useUI, Btn, Field, Select } from './ui.jsx'
 import { act } from '../lib/act-helper.js'
 import { todayISO, nowHHMM } from '../lib/dates.js'
+import { Pause, Play, RotateCcw } from './icons.jsx'
 
 const TIMER_KEY = 'haircycle:timer:v1'
 
@@ -121,15 +122,15 @@ export default function Timer({ compact = false, onSaved }) {
       <div className="timer-controls">
         {running ? (
           <Btn variant="primary" onClick={pause}>
-            ⏸ Pause
+            <Pause size={16} /> Pause
           </Btn>
         ) : (
           <Btn variant="primary" onClick={start}>
-            {elapsedMs > 0 ? '▶ Resume' : '▶ Start'}
+            <Play size={16} /> {elapsedMs > 0 ? 'Resume' : 'Start'}
           </Btn>
         )}
         <Btn variant="ghost" onClick={askReset} disabled={elapsedMs === 0 && !running}>
-          ↺ Reset
+          <RotateCcw size={16} /> Reset
         </Btn>
         <Btn variant="soft" onClick={save} disabled={elapsedMs === 0}>
           Save session

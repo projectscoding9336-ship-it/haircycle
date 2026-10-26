@@ -3,6 +3,7 @@
 // completed washes from the planned one.
 import { useMemo, useState } from 'react'
 import { Badge, Btn, Segmented } from './ui.jsx'
+import { Droplets } from './icons.jsx'
 import { addDays, addMonths, compareISO, formatDate, monthDays, monthMatrix, relDays, todayISO, weekDays } from '../lib/dates.js'
 import { DAY_NAMES } from '../lib/model.js'
 
@@ -87,7 +88,7 @@ export default function WashCalendar({ washes, nextWashDate, onSelectDate }) {
                 >
                   <span className="cal-daynum">{Number(iso.slice(8, 10))}</span>
                   <span className="cal-symbols">
-                    {count > 0 && <span className="sym-wash" aria-hidden="true">💧</span>}
+                    {count > 0 && <span className="sym-wash" aria-hidden="true"><Droplets size={13} /></span>}
                     {count > 1 && <span className="sym-multi">{count}×</span>}
                     {isPlanned && <span className="sym-planned" aria-hidden="true">○</span>}
                   </span>
@@ -96,7 +97,7 @@ export default function WashCalendar({ washes, nextWashDate, onSelectDate }) {
             })}
           </div>
           <div className="cal-legend">
-            <span><i className="lg-dot wash" /> 💧 Wash logged</span>
+            <span><i className="lg-dot wash" /> <Droplets size={13} style={{ verticalAlign: '-2px' }} /> Wash logged</span>
             <span><i className="lg-dot planned" /> ○ Planned</span>
             <span><i className="lg-dot today" /> Today</span>
             <span><i className="lg-txt">2×</i> Multiple records</span>
@@ -120,7 +121,7 @@ export default function WashCalendar({ washes, nextWashDate, onSelectDate }) {
                   {dayWashes.length === 0 && !isPlanned && <span className="muted-sm">—</span>}
                   {dayWashes.map((w) => (
                     <button key={w.id} type="button" className="pill-btn wash" onClick={() => onSelectDate(iso)}>
-                      💧 {w.time ? `${w.time} · ` : ''}{w.scalpType || 'Wash'}
+                      <Droplets size={13} style={{ verticalAlign: '-2px' }} /> {w.time ? `${w.time} · ` : ''}{w.scalpType || 'Wash'}
                     </button>
                   ))}
                   {isPlanned && <span className="pill-btn planned">○ Planned wash</span>}
@@ -147,7 +148,7 @@ export default function WashCalendar({ washes, nextWashDate, onSelectDate }) {
                   <span className="muted-sm">{relDays(iso)}</span>
                 </span>
                 <span className="agenda-body">
-                  {dayWashes.length > 0 && <Badge>💧 {dayWashes.length} record{dayWashes.length > 1 ? 's' : ''}</Badge>}
+                  {dayWashes.length > 0 && <Badge><Droplets size={13} /> {dayWashes.length} record{dayWashes.length > 1 ? 's' : ''}</Badge>}
                   {isPlanned && <Badge tone="warn">○ Planned</Badge>}
                 </span>
                 <span className="chev" aria-hidden="true">›</span>

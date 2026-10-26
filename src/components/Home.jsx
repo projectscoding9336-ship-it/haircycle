@@ -3,6 +3,8 @@
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Progress } from './ui.jsx'
+import { ArtWash } from './Art.jsx'
+import { AlertTriangle, BookOpen, Check, ClipboardList, Droplets, FileText, Icon, Minus, Pencil, Plus, Sparkles, Sun, Moon, Timer as TimerIcon } from './icons.jsx'
 import Timer from './Timer.jsx'
 import { act } from '../lib/act-helper.js'
 import { addDays, formatDate, relDays, todayISO, formatTime } from '../lib/dates.js'
@@ -31,10 +33,10 @@ function QuickChips() {
   const { openModal, go } = useApp()
   return (
     <div className="quick-chips">
-      <Chip onClick={() => openModal('task')}>＋ Task</Chip>
-      <Chip onClick={() => { go('hair'); openModal('wash') }}>💧 Log wash</Chip>
-      <Chip onClick={() => openModal('timer')}>⏱ Focus</Chip>
-      <Chip onClick={() => openModal('journal')}>📝 Journal</Chip>
+      <Chip onClick={() => openModal('task')}><Plus size={14} /> Task</Chip>
+      <Chip onClick={() => { go('hair'); openModal('wash') }}><Droplets size={14} /> Log wash</Chip>
+      <Chip onClick={() => openModal('timer')}><TimerIcon size={14} /> Focus</Chip>
+      <Chip onClick={() => openModal('journal')}><FileText size={14} /> Journal</Chip>
     </div>
   )
 }
@@ -44,7 +46,7 @@ function GreetingWidget() {
   const hour = new Date().getHours()
   return (
     <Card className="widget greeting-widget">
-      <p className="greet-hi">{greetingFor(hour)} 🌸</p>
+      <p className="greet-hi">{greetingFor(hour)} <Sparkles size={17} style={{ verticalAlign: '-3px', color: 'var(--rose)' }} /></p>
       <p className="greet-date">{formatDate(today, 'long')}</p>
       <QuickChips />
     </Card>
@@ -72,7 +74,7 @@ function TodayWidget() {
       <Progress value={doneTasks + doneSteps} max={Math.max(1, occ.length + totalSteps)} />
       <div className="stack-sm mt-sm">
         {occ.length === 0 && tasks.length === 0 && routines.length === 0 && (
-          <p className="muted-sm">Nothing scheduled today. Enjoy it, or add something with ＋ Quick add.</p>
+          <p className="muted-sm">Nothing scheduled today. Enjoy it, or add something with Quick add.</p>
         )}
         {occ.map((o) => (
           <CheckRow
@@ -102,15 +104,15 @@ function TodayWidget() {
         ))}
         {studyDue.length > 0 && (
           <p className="muted-sm">
-            📖 {studyDue.length} study item{studyDue.length > 1 ? 's' : ''} due within a week —{' '}
+            <BookOpen size={14} style={{ verticalAlign: '-2px' }} /> {studyDue.length} study item{studyDue.length > 1 ? 's' : ''} due within a week —{' '}
             <button type="button" className="linklike" onClick={() => go('study')}>
               open Study
             </button>
           </p>
         )}
         <div className="row gap mt-sm">
-          <Btn variant="soft" size="sm" onClick={() => openModal('task')}>＋ Task</Btn>
-          <Btn variant="soft" size="sm" onClick={() => openModal('journal')}>＋ Journal</Btn>
+          <Btn variant="soft" size="sm" onClick={() => openModal('task')}><Plus size={15} /> Task</Btn>
+          <Btn variant="soft" size="sm" onClick={() => openModal('journal')}><Plus size={15} /> Journal</Btn>
         </div>
       </div>
     </Card>
@@ -132,7 +134,7 @@ function NextWashWidget() {
       actions={<Btn variant="ghost" size="sm" onClick={() => go('hair')}>Hair Care →</Btn>}
     >
       {!last ? (
-        <EmptyState icon="💧" title="No washes logged yet" text="Log your first wash whenever you're ready — no questionnaire needed.">
+        <EmptyState art={<ArtWash />} title="No washes logged yet" text="Log your first wash whenever you're ready — no questionnaire needed.">
           <Btn variant="primary" size="sm" onClick={() => openModal('wash')}>Log a wash</Btn>
         </EmptyState>
       ) : (
@@ -196,13 +198,13 @@ function HabitsWidget() {
                 <span className="habit-quick-name">{h.name}</span>
                 {target > 1 ? (
                   <span className="row gap-sm">
-                    <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', h.id, today, -1)} aria-label={`Decrease ${h.name}`}>−</button>
+                    <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', h.id, today, -1)} aria-label={`Decrease ${h.name}`}><Minus size={15} /></button>
                     <span className="habit-count">{value}/{target}</span>
-                    <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', h.id, today, 1)} aria-label={`Increase ${h.name}`}>＋</button>
+                    <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', h.id, today, 1)} aria-label={`Increase ${h.name}`}><Plus size={15} /></button>
                   </span>
                 ) : (
                   <button type="button" className={`btn-check ${done ? 'on' : ''}`} onClick={() => act(store, 'setHabitCheckin', h.id, today, done ? null : true)} aria-label={`Mark ${h.name} done`}>
-                    {done ? '✓' : ''}
+                    {done ? <Check size={15} strokeWidth={2.5} /> : ''}
                   </button>
                 )}
               </div>
@@ -230,14 +232,16 @@ function StudyWidget() {
         <p className="muted-sm">No deadlines ahead — you're all clear.</p>
       ) : (
         <div className="stack-sm">
-          {overdue.length > 0 && <p className="muted-sm warn">⚠️ {overdue.length} overdue item{overdue.length > 1 ? 's' : ''}</p>}
+          {overdue.length > 0 && (
+            <p className="muted-sm warn"><AlertTriangle size={14} style={{ verticalAlign: '-2px' }} /> {overdue.length} overdue item{overdue.length > 1 ? 's' : ''}</p>
+          )}
           {upcoming.map((i) => (
             <button key={i.id} type="button" className="row-link" onClick={() => go('study')}>
-              <span className="ellipsis">{i.type === 'exam' ? '📝' : '📖'} {i.title}</span>
+              <span className="ellipsis"><Icon icon={i.type === 'exam' ? ClipboardList : BookOpen} size={15} /> {i.title}</span>
               <Badge tone={i.dueDate === today ? 'warn' : ''}>{relDays(i.dueDate)}</Badge>
             </button>
           ))}
-          <Btn variant="soft" size="sm" onClick={() => openModal('timer')}>⏱ Start focus session</Btn>
+          <Btn variant="soft" size="sm" onClick={() => openModal('timer')}><TimerIcon size={15} /> Start focus session</Btn>
         </div>
       )}
     </Card>
@@ -259,7 +263,7 @@ function WeeklyWidget() {
               <span className="week-bar" style={{ width: `${((d.tasksDone + d.stepsDone) / max) * 100}%` }} />
             </span>
             <span className="week-meta">
-              {d.tasksDone + d.stepsDone} done{d.washes ? ` · 💧${d.washes}` : ''}{d.studyMin ? ` · ${formatMinutes(d.studyMin)}` : ''}
+              {d.tasksDone + d.stepsDone} done{d.washes ? ` · ${d.washes} wash` : ''}{d.studyMin ? ` · ${formatMinutes(d.studyMin)}` : ''}
             </span>
           </div>
         ))}
@@ -293,13 +297,13 @@ function SkinWidget() {
       <div className="stack-sm">
         {amP && (
           <div className="row-link static">
-            <span>🌤️ Morning routine</span>
+            <span><Sun size={15} style={{ verticalAlign: '-2px', color: 'var(--gold)' }} /> Morning routine</span>
             <Badge tone={amP.remaining === 0 ? 'done' : ''}>{amP.done}/{amP.total}</Badge>
           </div>
         )}
         {pmP && (
           <div className="row-link static">
-            <span>🌙 Evening routine</span>
+            <span><Moon size={15} style={{ verticalAlign: '-2px', color: 'var(--accent)' }} /> Evening routine</span>
             <Badge tone={pmP.remaining === 0 ? 'done' : ''}>{pmP.done}/{pmP.total}</Badge>
           </div>
         )}

@@ -41,7 +41,7 @@ export default function SettingsAi() {
 
   return (
     <>
-      <Card title="✨ AI assistant" sub="A gentle helper that can read the areas you allow and prepare actions for your approval.">
+      <Card title="AI assistant" sub="A gentle helper that can read the areas you allow and prepare actions for your approval.">
         <div className="stack-sm">
           <CheckRow checked={ai.enabled !== false} onChange={() => act(store, 'setAi', { enabled: ai.enabled === false })}>
             Assistant {ai.enabled !== false ? 'enabled' : 'disabled'}

@@ -132,7 +132,7 @@ export default function HabitForm({ habit }) {
       <Field label="Reminder (optional)">
         <div className="row gap">
           <Chip on={f.reminderOn} onClick={() => set({ reminderOn: !f.reminderOn })}>
-            {f.reminderOn ? '🔔 Reminder on' : 'Reminder off'}
+            {f.reminderOn ? 'Reminder on' : 'Reminder off'}
           </Chip>
           {f.reminderOn && <TextInput type="time" className="input inline" value={f.reminderTime} onChange={(e) => set({ reminderTime: e.target.value })} />}
         </div>

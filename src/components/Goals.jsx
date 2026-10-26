@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, EmptyState, Field, Menu, MenuItem, Modal, Progress, Tabs, TextArea, TextInput, useUI } from './ui.jsx'
+import { Target } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import { addDays, compareISO, formatDate, relDays, todayISO } from '../lib/dates.js'
 import { averageGap, formatMinutes, habitDoneOn, lastWash, monthlySummary, productUsage, studyMinutes, weeklyActivity } from '../lib/stats.js'
@@ -105,7 +106,7 @@ function GoalCard({ goal, onProgress }) {
             {daysLeft < 0 ? `${Math.abs(daysLeft)}d past target` : daysLeft === 0 ? 'target is today' : `${daysLeft}d left`}
           </Badge>
         )}
-        {value >= target && <Badge tone="done">Reached 🎉</Badge>}
+        {value >= target && <Badge tone="done">Reached!</Badge>}
       </div>
       <p className="muted-sm">{source}</p>
       <div className="row gap mt-sm">
@@ -245,7 +246,7 @@ export default function Goals() {
       {tab === 'goals' && (
         <div className="stack">
           {goals.length === 0 ? (
-            <EmptyState icon="🎯" title="No goals yet" text="Set a target with a date, log progress as you go, or link a goal to a habit and let check-ins count for you.">
+            <EmptyState icon={Target} title="No goals yet" text="Set a target with a date, log progress as you go, or link a goal to a habit and let check-ins count for you.">
               <Btn variant="primary" onClick={() => openModal('goal')}>Create a goal</Btn>
             </EmptyState>
           ) : (

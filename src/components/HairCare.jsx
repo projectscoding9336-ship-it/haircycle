@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, EmptyState, Tabs, useUI } from './ui.jsx'
+import { ArtWash } from './Art.jsx'
+import { Droplets, FileText, Lightbulb, Sprout } from './icons.jsx'
 import WashCalendar from './WashCalendar.jsx'
 import JournalList from './JournalList.jsx'
 import Routines from './Routines.jsx'
@@ -42,7 +44,7 @@ function DayDetails({ iso, onClose }) {
         {washes.map((w) => (
           <button key={w.id} type="button" className="row-link" onClick={() => openModal('wash', { wash: w })}>
             <span className="ellipsis">
-              💧 {w.time ? `${formatTime(w.time)} · ` : ''}
+              <Droplets size={14} style={{ verticalAlign: '-2px' }} /> {w.time ? `${formatTime(w.time)} · ` : ''}
               {[w.scalpType !== 'Not sure' ? `${w.scalpType} scalp` : null, w.oiliness && w.oiliness !== 'None' ? `oil ${w.oiliness.toLowerCase()}` : null, w.itching && w.itching !== 'None' ? `itching ${w.itching.toLowerCase()}` : null]
                 .filter(Boolean)
                 .join(' · ') || 'Wash logged'}
@@ -56,7 +58,7 @@ function DayDetails({ iso, onClose }) {
       </div>
       <div className="row gap mt-sm">
         <Btn variant="primary" size="sm" onClick={() => openModal('wash', { date: iso })}>＋ Log wash</Btn>
-        <Btn variant="soft" size="sm" onClick={() => openModal('journal', { date: iso })}>📝 Journal entry</Btn>
+        <Btn variant="soft" size="sm" onClick={() => openModal('journal', { date: iso })}><FileText size={15} /> Journal entry</Btn>
       </div>
     </Card>
   )
@@ -70,7 +72,7 @@ function RecordsTab() {
 
   if (!washes.length) {
     return (
-      <EmptyState icon="💧" title="No washes logged yet" text="Log a wash whenever you like — all details except the date are optional.">
+      <EmptyState art={<ArtWash />} title="No washes logged yet" text="Log a wash whenever you like — all details except the date are optional.">
         <Btn variant="primary" onClick={() => openModal('wash')}>Log your first wash</Btn>
       </EmptyState>
     )
@@ -122,7 +124,7 @@ function ForYouTab() {
     <div className="stack">
       <Card title="Care notes for you" sub="Built only from your own reports — with the reason for each note shown.">
         {list.length === 0 ? (
-          <EmptyState icon="🌿" title="Nothing to suggest right now" text="As you log washes and journal entries, gentle, transparent care notes will appear here. Nothing is forced or auto-added." />
+          <EmptyState icon={Lightbulb} title="Nothing to suggest right now" text="As you log washes and journal entries, gentle, transparent care notes will appear here. Nothing is forced or auto-added." />
         ) : (
           <div className="stack">
             {list.map((s) => (

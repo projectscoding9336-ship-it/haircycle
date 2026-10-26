@@ -1,6 +1,7 @@
 // Reusable UI kit: cards, buttons, inputs, modal (with focus trap), confirm
 // dialogs and toasts. Everything here is functional, not decorative.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { AlertCircle, CheckCircle2, Icon, Info, Sparkles } from './icons.jsx'
 
 const UICtx = createContext(null)
 let toastSeq = 1
@@ -41,7 +42,7 @@ export function UIProvider({ children }) {
       <div className="toast-stack" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`toast toast-${t.tone}`} role="status">
-            {t.tone === 'error' ? '⚠️ ' : t.tone === 'info' ? 'ℹ️ ' : '✓ '}
+            <Icon icon={t.tone === 'error' ? AlertCircle : t.tone === 'info' ? Info : CheckCircle2} size={16} />
             {t.message}
           </div>
         ))}
@@ -228,12 +229,23 @@ export function Select({ options, ...rest }) {
   )
 }
 
-export function EmptyState({ icon = '✨', title, text, children }) {
+export function EmptyState({ icon, art = null, title, text, children }) {
   return (
     <div className="empty">
-      <span className="empty-icon" aria-hidden="true">
-        {icon}
-      </span>
+      {art ? (
+        <div className="empty-art" aria-hidden="true">
+          {art}
+        </div>
+      ) : typeof icon === 'string' || !icon ? (
+        // Backward-compatible path: render a plain glyph in the icon bubble.
+        <span className="empty-icon" aria-hidden="true">
+          {icon || '·'}
+        </span>
+      ) : (
+        <span className="empty-icon" aria-hidden="true">
+          <Icon icon={icon} size={30} strokeWidth={1.6} />
+        </span>
+      )}
       {title && <h3 className="empty-title">{title}</h3>}
       {text && <p className="empty-text">{text}</p>}
       {children && <div className="empty-actions">{children}</div>}

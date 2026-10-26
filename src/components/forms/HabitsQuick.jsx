@@ -2,6 +2,7 @@
 import { useStore } from '../../store.jsx'
 import { useApp } from '../../appctx.js'
 import { Btn, CheckRow, EmptyState } from '../ui.jsx'
+import { Sprout } from '../icons.jsx'
 import { act } from '../../lib/act-helper.js'
 import { habitDoneOn, habitScheduledOn, habitTarget } from '../../lib/stats.js'
 import { todayISO } from '../../lib/dates.js'
@@ -15,7 +16,7 @@ export default function HabitsQuick() {
   if (!habits.length) {
     return (
       <div>
-        <EmptyState icon="🌱" title="No habits scheduled today" text="Create a habit to start tracking your daily and weekly goals." />
+        <EmptyState icon={Sprout} title="No habits scheduled today" text="Create a habit to start tracking your daily and weekly goals." />
         <div className="form-actions">
           <span className="spacer" />
           <Btn
