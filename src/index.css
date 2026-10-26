@@ -124,6 +124,22 @@ a { color: var(--accent-strong); }
 .topbar-actions { display: flex; align-items: center; gap: 6px; }
 .topbar-cta { border-radius: 999px; padding: 8px 14px; font-size: 1rem; }
 
+/* floating assistant quick access — visible on every module */
+.assistant-fab {
+  position: fixed; z-index: 29; right: 14px;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  width: 52px; height: 52px; border-radius: 50%;
+  border: none; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  box-shadow: 0 8px 22px rgba(111, 95, 168, 0.42);
+  transition: transform 0.1s ease;
+}
+.assistant-fab:active { transform: scale(0.92); }
+.assistant-fab:hover { filter: brightness(1.06); }
+@media (min-width: 960px) {
+  .assistant-fab { right: 24px; bottom: 24px; width: 56px; height: 56px; }
+}
+
 /* bottom nav (mobile) */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;

@@ -7,7 +7,7 @@ import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, IconBtn, Select, Tabs, TextInput, useUI } from './ui.jsx'
 import { ArtAssistant } from './Art.jsx'
-import { AlertTriangle, Download, FileText, Icon, Lock, Pencil, Shield, Sparkles, Square, Trash2, X } from './icons.jsx'
+import { AlertTriangle, Download, FileText, Icon, Lock, Plus, Shield, Sparkles, Square, Trash2, X } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import * as A from '../lib/actions.js'
 import { uid } from '../lib/id.js'
@@ -363,7 +363,7 @@ export default function Assistant() {
         </div>
         <div className="row gap-sm">
           <Btn variant="ghost" size="sm" onClick={() => go('settings')}>AI settings</Btn>
-          <Btn variant="soft" size="sm" onClick={newChat}>＋ New chat</Btn>
+          <Btn variant="soft" size="sm" onClick={newChat}><Plus size={15} /> New chat</Btn>
         </div>
       </header>
 
@@ -652,7 +652,7 @@ export default function Assistant() {
                               }
                             }}
                           >
-                            ✕
+                            <X size={15} />
                           </IconBtn>
                         </span>
                       </>

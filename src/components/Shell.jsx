@@ -113,6 +113,19 @@ export default function Shell({ children }) {
       {/* ---------- content ---------- */}
       <main className="main" id="main">{children}</main>
 
+      {/* ---------- floating assistant quick access (every module) ---------- */}
+      {route !== 'assistant' && store.state.ai?.enabled && (
+        <button
+          type="button"
+          className="assistant-fab"
+          onClick={() => go('assistant')}
+          aria-label={`Ask ${store.state.ai?.assistantName || 'Lumi'}, your assistant`}
+          title={`Ask ${store.state.ai?.assistantName || 'Lumi'}`}
+        >
+          <Icon icon={Sparkles} size={22} />
+        </button>
+      )}
+
       {/* ---------- mobile bottom nav ---------- */}
       <nav className="tabbar" aria-label="Main navigation">
         {mobilePrimary.map((n) => (
