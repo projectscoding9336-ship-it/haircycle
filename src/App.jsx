@@ -1,0 +1,194 @@
+import { useEffect, useRef, useState } from 'react'
+import { AppCtx } from './appctx.js'
+import { useStore } from './store.jsx'
+import { Modal, useUI } from './components/ui.jsx'
+import Shell from './components/Shell.jsx'
+import Home from './components/Home.jsx'
+import Assistant from './components/Assistant.jsx'
+import CalendarPage from './components/CalendarPage.jsx'
+import HairCare from './components/HairCare.jsx'
+import Skincare from './components/Skincare.jsx'
+import Study from './components/Study.jsx'
+import Habits from './components/Habits.jsx'
+import Goals from './components/Goals.jsx'
+import Settings from './components/Settings.jsx'
+import WashForm from './components/forms/WashForm.jsx'
+import TaskForm from './components/forms/TaskForm.jsx'
+import ProductForm from './components/forms/ProductForm.jsx'
+import HabitForm from './components/forms/HabitForm.jsx'
+import StudyItemForm from './components/forms/StudyItemForm.jsx'
+import GoalForm from './components/forms/GoalForm.jsx'
+import JournalForm from './components/forms/JournalForm.jsx'
+import HabitsQuick from './components/forms/HabitsQuick.jsx'
+import Timer from './components/Timer.jsx'
+import { dueReminders, markNotified, notifiedToday } from './lib/reminders.js'
+
+const PAGES = {
+  home: Home,
+  assistant: Assistant,
+  calendar: CalendarPage,
+  hair: HairCare,
+  skincare: Skincare,
+  study: Study,
+  habits: Habits,
+  goals: Goals,
+  settings: Settings,
+}
+
+function parseHash() {
+  const m = (window.location.hash || '').match(/^#\/([a-z-]+)/)
+  return m ? m[1] : 'home'
+}
+
+function useHashRoute() {
+  const [route, setRoute] = useState(() => parseHash())
+  useEffect(() => {
+    const onHash = () => setRoute(parseHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const go = (r) => {
+    setRoute(r)
+    try {
+      window.location.hash = `#/${r}`
+      document.getElementById('main')?.scrollTo?.({ top: 0 })
+      window.scrollTo({ top: 0 })
+    } catch {
+      /* ignore */
+    }
+  }
+  return { route, go }
+}
+
+export default function App() {
+  const store = useStore()
+  const { toast } = useUI()
+  const { route, go } = useHashRoute()
+  const [modal, setModal] = useState(null)
+
+  const openModal = (type, props = {}) => setModal({ type, props })
+  const closeModal = () => setModal(null)
+
+  // ---- theme (light / dark / system) ----
+  useEffect(() => {
+    const apply = () => {
+      const t = store.state.settings.theme
+      const dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    }
+    apply()
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => store.state.settings.theme === 'system' && apply()
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [store.state.settings.theme])
+
+  // ---- surface storage problems honestly ----
+  useEffect(() => {
+    if (store.saveIssue) toast(store.saveIssue, { tone: 'error', duration: 7000 })
+  }, [store.saveIssue, toast])
+
+  // ---- in-app reminders (foreground only — see Settings for limits) ----
+  const stateRef = useRef(store.state)
+  useEffect(() => {
+    stateRef.current = store.state
+  })
+  useEffect(() => {
+    const check = () => {
+      const st = stateRef.current
+      const due = dueReminders(st)
+      for (const item of due) {
+        if (notifiedToday(item.id)) continue
+        markNotified(item.id)
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification('HairCycle Life', { body: item.title, tag: item.id })
+          } catch {
+            toast(item.title, { tone: 'info', duration: 8000 })
+          }
+        } else {
+          toast(item.title, { tone: 'info', duration: 8000 })
+        }
+      }
+    }
+    check()
+    const id = setInterval(check, 60000)
+    return () => clearInterval(id)
+  }, [toast])
+
+  const Page = PAGES[route] || PAGES.home
+  const ctx = { route, go, modal, openModal, closeModal }
+
+  const renderModal = () => {
+    if (!modal) return null
+    const { type, props } = modal
+    const M = Modal
+    switch (type) {
+      case 'wash':
+        return (
+          <M title={props.wash ? 'Edit wash record' : 'Log a wash'} onClose={closeModal} wide>
+            <WashForm {...props} />
+          </M>
+        )
+      case 'task':
+        return (
+          <M title={props.task ? 'Edit task' : 'Add a task'} onClose={closeModal}>
+            <TaskForm {...props} />
+          </M>
+        )
+      case 'product':
+        return (
+          <M title={props.product ? 'Edit product' : 'Add a product'} onClose={closeModal} wide>
+            <ProductForm {...props} />
+          </M>
+        )
+      case 'habit':
+        return (
+          <M title={props.habit ? 'Edit habit' : 'New habit'} onClose={closeModal}>
+            <HabitForm {...props} />
+          </M>
+        )
+      case 'studyItem':
+        return (
+          <M title={props.item ? 'Edit study item' : 'Add study item'} onClose={closeModal}>
+            <StudyItemForm {...props} />
+          </M>
+        )
+      case 'goal':
+        return (
+          <M title={props.goal ? 'Edit goal' : 'New goal'} onClose={closeModal}>
+            <GoalForm {...props} />
+          </M>
+        )
+      case 'journal':
+        return (
+          <M title={props.entry ? 'Edit journal entry' : 'New journal entry'} onClose={closeModal} wide>
+            <JournalForm {...props} />
+          </M>
+        )
+      case 'timer':
+        return (
+          <M title="Focus timer" onClose={closeModal}>
+            <Timer />
+          </M>
+        )
+      case 'habits-quick':
+        return (
+          <M title="Today's habits" onClose={closeModal}>
+            <HabitsQuick />
+          </M>
+        )
+      default:
+        return null
+    }
+  }
+
+  return (
+    <AppCtx.Provider value={ctx}>
+      <Shell>
+        <Page />
+      </Shell>
+      {renderModal()}
+    </AppCtx.Provider>
+  )
+}

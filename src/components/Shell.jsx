@@ -1,0 +1,174 @@
+// App shell: collapsible desktop sidebar, mobile top bar + bottom navigation,
+// "More" sheet, and the global quick-add menu.
+import { useMemo, useState } from 'react'
+import { useApp, VISIBLE_NAV } from '../appctx.js'
+import { useStore } from '../store.jsx'
+import { act } from '../lib/act-helper.js'
+import { Modal } from './ui.jsx'
+
+export const isStandalone = () =>
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true)
+
+const QUICK_ACTIONS = [
+  { id: 'assistant', icon: '✨', label: 'Ask the assistant', route: 'assistant' },
+  { id: 'wash', icon: '💧', label: 'Log a wash', modal: 'wash' },
+  { id: 'task', icon: '✅', label: 'Add a task', modal: 'task' },
+  { id: 'product', icon: '🧴', label: 'Record a product', modal: 'product' },
+  { id: 'timer', icon: '⏱️', label: 'Start study session', modal: 'timer' },
+  { id: 'habits', icon: '🔁', label: 'Complete a habit', modal: 'habits-quick' },
+]
+
+function ThemeToggle({ compact = false }) {
+  const store = useStore()
+  const theme = store.state.settings.theme
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  return (
+    <button
+      type="button"
+      className={`btn ghost theme-toggle ${compact ? 'compact' : ''}`}
+      onClick={() => act(store, 'setSetting', { theme: isDark ? 'light' : 'dark' })}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      title="Toggle light / dark theme"
+    >
+      {isDark ? '☀️' : '🌙'} {!compact && <span>Theme</span>}
+    </button>
+  )
+}
+
+export default function Shell({ children }) {
+  const { route, go, openModal } = useApp()
+  const store = useStore()
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(false)
+  const collapsed = store.state.settings.sidebarCollapsed
+  const nav = useMemo(() => VISIBLE_NAV(store.state), [store.state])
+
+  const onNav = (id) => {
+    go(id)
+    setMoreOpen(false)
+  }
+
+  const mobilePrimary = nav.filter((n) => ['home', 'calendar', 'hair'].includes(n.id))
+  const moreActive = !['home', 'calendar', 'hair'].includes(route)
+
+  return (
+    <div className={`shell ${collapsed ? 'collapsed' : ''}`}>
+      {/* ---------- desktop sidebar ---------- */}
+      <aside className="sidebar" aria-label="Main navigation">
+        <div className="side-brand">
+          <span className="brand-mark" aria-hidden="true">🌸</span>
+          {!collapsed && (
+            <div className="brand-text">
+              <span className="brand-name">HairCycle Life</span>
+              <span className="brand-tag">your gentle routine journal</span>
+            </div>
+          )}
+        </div>
+        <nav className="side-nav">
+          {nav.map((n) => (
+            <button key={n.id} type="button" className={`side-item ${route === n.id ? 'on' : ''}`} onClick={() => go(n.id)} title={n.label}>
+              <span className="side-icon" aria-hidden="true">{n.icon}</span>
+              {!collapsed && <span className="side-label">{n.label}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="side-footer">
+          <button type="button" className="btn btn-primary btn-block" onClick={() => setQuickOpen(true)}>
+            ＋ Quick add
+          </button>
+          <ThemeToggle />
+          <button
+            type="button"
+            className="btn ghost side-collapse"
+            onClick={() => act(store, 'setSetting', { sidebarCollapsed: !collapsed })}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? '»' : '«'} {!collapsed && <span>Collapse</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* ---------- mobile top bar ---------- */}
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark small" aria-hidden="true">🌸</span>
+          <span className="brand-name">HairCycle Life</span>
+        </div>
+        <div className="topbar-actions">
+          <ThemeToggle compact />
+          <button type="button" className="btn btn-primary topbar-cta" onClick={() => setQuickOpen(true)}>
+            ＋
+            <span className="sr-only">Quick add</span>
+          </button>
+        </div>
+      </header>
+
+      {/* ---------- content ---------- */}
+      <main className="main" id="main">{children}</main>
+
+      {/* ---------- mobile bottom nav ---------- */}
+      <nav className="tabbar" aria-label="Main navigation">
+        {mobilePrimary.map((n) => (
+          <button key={n.id} type="button" className={`tab ${route === n.id ? 'on' : ''}`} onClick={() => onNav(n.id)}>
+            <span className="tab-icon" aria-hidden="true">{n.icon}</span>
+            <span className="tab-label">{n.label}</span>
+          </button>
+        ))}
+        <button type="button" className={`tab ${moreActive || moreOpen ? 'on' : ''}`} onClick={() => setMoreOpen(true)}>
+          <span className="tab-icon" aria-hidden="true">☰</span>
+          <span className="tab-label">More</span>
+        </button>
+      </nav>
+
+      {/* ---------- More sheet ---------- */}
+      {moreOpen && (
+        <Modal title="All sections" onClose={() => setMoreOpen(false)}>
+          <div className="more-grid">
+            {nav.map((n) => (
+              <button key={n.id} type="button" className={`more-item ${route === n.id ? 'on' : ''}`} onClick={() => onNav(n.id)}>
+                <span className="more-icon" aria-hidden="true">{n.icon}</span>
+                <span>{n.label}</span>
+              </button>
+            ))}
+          </div>
+          {!isStandalone() && (
+            <p className="hint install-hint">
+              💡 Tip: in Chrome, open the ⋮ menu and choose <em>Add to Home screen</em> to install HairCycle Life as an app.
+            </p>
+          )}
+        </Modal>
+      )}
+
+      {/* ---------- Quick add ---------- */}
+      {quickOpen && (
+        <Modal title="Quick add" onClose={() => setQuickOpen(false)}>
+          <div className="quick-list">
+            {QUICK_ACTIONS.map((q) => (
+              <button
+                key={q.id}
+                type="button"
+                className="quick-item"
+                onClick={() => {
+                  setQuickOpen(false)
+                  if (q.route) {
+                    go(q.route)
+                    return
+                  }
+                  if (q.modal === 'wash') go('hair')
+                  if (q.modal === 'timer') go('study')
+                  openModal(q.modal)
+                }}
+              >
+                <span className="quick-icon" aria-hidden="true">{q.icon}</span>
+                <span>{q.label}</span>
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+    </div>
+  )
+}

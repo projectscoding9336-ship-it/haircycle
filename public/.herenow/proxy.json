@@ -1,0 +1,11 @@
+{
+  "proxies": {
+    "/api/hive/chat/completions": {
+      "upstream": "https://api-cdn.thehive.ai/api/v3/chat/completions",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer ${HIVEAPIKEY}"
+      }
+    }
+  }
+}
