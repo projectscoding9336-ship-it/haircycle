@@ -272,6 +272,20 @@ export default function Settings() {
         </div>
       </header>
 
+      <Card title="You">
+        <Field label="Display name" hint="Used in your Home greeting. Stored only in this browser.">
+          <TextInput
+            value={s.displayName || ''}
+            onChange={(e) => act(store, 'setSetting', { displayName: e.target.value })}
+            placeholder="e.g. Aisha"
+            maxLength={40}
+          />
+        </Field>
+        <p className="field-hint">
+          Your assistant's name is editable in the AI assistant settings below.
+        </p>
+      </Card>
+
       <Card title="Appearance">
         <Field label="Theme">
           <Segmented

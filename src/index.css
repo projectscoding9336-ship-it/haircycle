@@ -431,9 +431,56 @@ a { color: var(--accent-strong); }
 .widget-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 760px) { .widget-grid { grid-template-columns: 1fr 1fr; } }
 .greeting-widget { grid-column: 1 / -1; background: linear-gradient(150deg, var(--accent-soft), var(--card) 70%); }
+.progress-widget { grid-column: 1 / -1; }
+@media (min-width: 760px) { .progress-widget { grid-column: auto; } }
 .greet-hi { font-size: 1.25rem; font-weight: 700; color: var(--accent-strong); }
 .greet-date { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
 .quick-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+
+/* Smart Today: header actions, shortcuts, schedule, conflicts */
+.bell-dot {
+  position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px;
+  border-radius: 999px; background: var(--danger); color: #fff;
+  font-size: 0.62rem; font-weight: 800; display: grid; place-items: center; padding: 0 3px;
+}
+.btn-icon { position: relative; }
+
+.shortcut-row {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+}
+@media (min-width: 480px) { .shortcut-row { gap: 8px; } }
+.shortcut {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 6px; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-soft); min-height: 68px;
+}
+.shortcut:hover { background: var(--accent-softer); }
+.shortcut-icon {
+  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-strong);
+}
+.shortcut-label { font-size: 0.68rem; font-weight: 700; text-align: center; line-height: 1.15; }
+
+.progress-msg { margin-top: 8px; color: var(--muted); font-size: 0.85rem; }
+
+.schedule-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; background: var(--card-soft); border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.schedule-row.done { opacity: 0.62; }
+.schedule-main {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+  background: none; border: none; text-align: left; padding: 0; font-weight: 600; font-size: 0.88rem;
+}
+.schedule-meta { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+.conflict-row {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 10px; background: color-mix(in srgb, var(--gold) 12%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line));
+  border-radius: var(--radius-sm); font-size: 0.84rem; line-height: 1.4;
+}
 
 .wash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .wash-grid > div { display: flex; flex-direction: column; gap: 3px; }

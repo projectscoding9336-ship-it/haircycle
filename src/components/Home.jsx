@@ -1,25 +1,31 @@
-// Personalized dashboard: greeting, today's agenda, next wash, habits,
-// study deadlines, weekly activity, focus timer, skincare — configurable.
+// Smart Today dashboard: personalized header (greeting, search, notifications),
+// real progress card, chronological schedule with inline actions, deadlines,
+// conflicts, recently completed, and configurable module widgets.
+// Every number here is computed from real records (lib/today.js) — nothing invented.
+import { useMemo, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
-import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Progress } from './ui.jsx'
+import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Modal, Progress, TextInput } from './ui.jsx'
 import { ArtWash } from './Art.jsx'
-import { AlertTriangle, BookOpen, Check, ClipboardList, Droplets, FileText, Icon, Minus, Pencil, Plus, Sparkles, Sun, Moon, Timer as TimerIcon } from './icons.jsx'
+import {
+  AlertTriangle, ArrowRight, Bell, BookOpen, Check, CheckSquare, ClipboardList, Clock,
+  Droplets, FileText, Icon, Minus, Moon, Pencil, Plus, Search, Sparkles, Sun,
+  Timer as TimerIcon, X,
+} from './icons.jsx'
 import Timer from './Timer.jsx'
 import { act } from '../lib/act-helper.js'
+import { WIDGET_LABELS } from '../lib/model.js'
 import { addDays, formatDate, relDays, todayISO, formatTime } from '../lib/dates.js'
-import {
-  habitDoneOn,
-  habitScheduledOn,
-  habitTarget,
-  lastWash,
-  routineProgressOn,
-  studyOverdue,
-  todayAgenda,
-  weeklyActivity,
-  formatMinutes,
-} from '../lib/stats.js'
 import { occurrencesForDay } from '../lib/recurrence.js'
+import { dueReminders } from '../lib/reminders.js'
+import {
+  habitDoneOn, habitScheduledOn, habitTarget, lastWash, routineProgressOn,
+  studyOverdue, formatMinutes, weeklyActivity,
+} from '../lib/stats.js'
+import {
+  dayProgress, daySchedule, progressMessage, scheduleConflicts,
+  recentlyCompleted, upcomingDeadlines,
+} from '../lib/today.js'
 
 function greetingFor(hour) {
   if (hour < 5) return 'Hello, night owl'
@@ -29,96 +35,337 @@ function greetingFor(hour) {
   return 'Good night'
 }
 
-function QuickChips() {
-  const { openModal, go } = useApp()
-  return (
-    <div className="quick-chips">
-      <Chip onClick={() => openModal('task')}><Plus size={14} /> Task</Chip>
-      <Chip onClick={() => { go('hair'); openModal('wash') }}><Droplets size={14} /> Log wash</Chip>
-      <Chip onClick={() => openModal('timer')}><TimerIcon size={14} /> Focus</Chip>
-      <Chip onClick={() => openModal('journal')}><FileText size={14} /> Journal</Chip>
-    </div>
-  )
-}
-
-function GreetingWidget() {
+// ---------------------------------------------------------------- header
+function HeaderWidget() {
+  const store = useStore()
+  const { go } = useApp()
   const today = todayISO()
   const hour = new Date().getHours()
+  const name = store.state.ai?.assistantName || 'Lumi'
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [notesOpen, setNotesOpen] = useState(false)
+  const reminders = useMemo(
+    () => (store.state.settings.reminders?.enabled ? dueReminders(store.state) : []),
+    [store.state],
+  )
+
   return (
     <Card className="widget greeting-widget">
-      <p className="greet-hi">{greetingFor(hour)} <Sparkles size={17} style={{ verticalAlign: '-3px', color: 'var(--rose)' }} /></p>
-      <p className="greet-date">{formatDate(today, 'long')}</p>
-      <QuickChips />
+      <div className="row-between wrap">
+        <div>
+          <p className="greet-hi">
+            {greetingFor(hour)}, {store.state.settings.displayName || 'friend'}{' '}
+            <Sparkles size={16} style={{ verticalAlign: '-3px', color: 'var(--rose)' }} />
+          </p>
+          <p className="greet-date">{formatDate(today, 'long')}</p>
+        </div>
+        <div className="row gap-sm">
+          <button type="button" className="btn-icon" onClick={() => setSearchOpen(true)} aria-label="Search your records">
+            <Search size={17} />
+          </button>
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={() => setNotesOpen(true)}
+            aria-label={`Notifications (${reminders.length} due)`}
+            title={`${reminders.length} reminder${reminders.length === 1 ? '' : 's'} due`}
+          >
+            <Bell size={17} />
+            {reminders.length > 0 && <span className="bell-dot" aria-hidden="true">{reminders.length}</span>}
+          </button>
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={() => go('assistant')}
+            aria-label={`Ask ${name}, your assistant`}
+            title={`Ask ${name}`}
+          >
+            <Sparkles size={17} />
+          </button>
+        </div>
+      </div>
+      {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} />}
+      {notesOpen && (
+        <Modal title="Notifications" onClose={() => setNotesOpen(false)}>
+          {reminders.length === 0 ? (
+            <p className="muted-sm">Nothing due right now. Reminders appear here when enabled in Settings.</p>
+          ) : (
+            <div className="stack-sm">
+              {reminders.map((r) => (
+                <div key={r.id} className="row-link static">
+                  <span>{r.title}</span>
+                </div>
+              ))}
+              <p className="fineprint">Reminders only fire while the app is open — browsers cannot deliver background notifications without a push service.</p>
+            </div>
+          )}
+        </Modal>
+      )}
     </Card>
   )
 }
 
-function TodayWidget() {
+// ---------------------------------------------------------------- search
+function SearchModal({ onClose }) {
+  const store = useStore()
+  const { go } = useApp()
+  const [q, setQ] = useState('')
+  const needle = q.trim().toLowerCase()
+
+  const results = useMemo(() => {
+    if (needle.length < 2) return []
+    const hit = (s) => (s || '').toLowerCase().includes(needle)
+    const out = []
+    for (const t of store.state.tasks.filter((t) => hit(t.title) || hit(t.notes))) {
+      out.push({ key: `task:${t.id}`, title: t.title, sub: `Task${t.date ? ` · ${t.date}` : ''}`, route: 'calendar' })
+    }
+    for (const w of store.state.washes.filter((w) => hit(w.scalpType) || hit(w.notes) || hit(w.shampoo))) {
+      out.push({ key: `wash:${w.id}`, title: `${w.scalpType || 'Wash'} — ${w.date}`, sub: 'Hair wash record', route: 'hair' })
+    }
+    for (const p of store.state.products.filter((p) => hit(p.name) || hit(p.brand) || hit(p.notes))) {
+      out.push({ key: `product:${p.id}`, title: p.name, sub: `Product${p.brand ? ` · ${p.brand}` : ''}`, route: 'hair' })
+    }
+    for (const i of (store.state.study?.items || []).filter((i) => hit(i.title) || hit(i.topic))) {
+      out.push({ key: `study:${i.id}`, title: i.title, sub: `Study item${i.dueDate ? ` · due ${i.dueDate}` : ''}`, route: 'study' })
+    }
+    for (const g of (store.state.goals || []).filter((g) => hit(g.title) || hit(g.description))) {
+      out.push({ key: `goal:${g.id}`, title: g.title, sub: 'Goal', route: 'goals' })
+    }
+    for (const j of (store.state.journals || []).filter((j) => hit(j.notes))) {
+      out.push({ key: `journal:${j.id}`, title: j.notes.slice(0, 60), sub: `Journal · ${j.date}`, route: 'hair' })
+    }
+    return out.slice(0, 20)
+  }, [needle, store.state])
+
+  return (
+    <Modal title="Search" onClose={onClose}>
+      <TextInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tasks, washes, products, study, goals, journal…" data-autofocus />
+      {needle.length >= 2 && (
+        <div className="stack-sm mt-sm">
+          {results.length === 0 ? (
+            <p className="muted-sm">Nothing matches “{q}”. Try a shorter word.</p>
+          ) : (
+            results.map((r) => (
+              <button
+                key={r.key}
+                type="button"
+                className="row-link"
+                onClick={() => {
+                  onClose()
+                  go(r.route)
+                }}
+              >
+                <span className="ellipsis">{r.title}</span>
+                <span className="muted-sm">{r.sub}</span>
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </Modal>
+  )
+}
+
+// ---------------------------------------------------------------- progress
+function ProgressWidget() {
   const store = useStore()
   const { go, openModal } = useApp()
   const today = todayISO()
-  const { tasks, routines, studyDue } = todayAgenda(store.state, today)
-  const occ = occurrencesForDay(store.state.tasks, today)
-  const doneTasks = occ.filter((o) => o.done).length
-  const totalSteps = routines.reduce((n, r) => n + r.progress.total, 0)
-  const doneSteps = routines.reduce((n, r) => n + r.progress.done, 0)
-  const pct = occ.length + totalSteps > 0 ? Math.round(((doneTasks + doneSteps) / (occ.length + totalSteps)) * 100) : 0
+  const p = dayProgress(store.state, today)
 
   return (
-    <Card
-      className="widget"
-      title="Today"
-      sub={`${doneTasks + doneSteps} of ${occ.length + totalSteps} done`}
-      actions={<Btn variant="ghost" size="sm" onClick={() => go('calendar')}>Calendar →</Btn>}
-    >
-      <Progress value={doneTasks + doneSteps} max={Math.max(1, occ.length + totalSteps)} />
-      <div className="stack-sm mt-sm">
-        {occ.length === 0 && tasks.length === 0 && routines.length === 0 && (
-          <p className="muted-sm">Nothing scheduled today. Enjoy it, or add something with Quick add.</p>
-        )}
-        {occ.map((o) => (
-          <CheckRow
-            key={`${o.task.id}:${o.date}`}
-            checked={o.done}
-            onChange={() => act(store, 'toggleTaskDone', o.task.id, o.date)}
-            meta={o.task.time ? formatTime(o.task.time) : undefined}
-          >
-            {o.task.title}
-          </CheckRow>
-        ))}
-        {routines.map(({ routine, progress }) => (
-          <button
-            key={routine.id}
-            type="button"
-            className="row-link"
-            onClick={() => {
-              if (routine.category.startsWith('skin')) go('skincare')
-              else go('hair')
-            }}
-          >
-            <span>{routine.icon} {routine.name}</span>
-            <Badge tone={progress.remaining === 0 ? 'done' : ''}>
-              {progress.done}/{progress.total}
-            </Badge>
-          </button>
-        ))}
-        {studyDue.length > 0 && (
-          <p className="muted-sm">
-            <BookOpen size={14} style={{ verticalAlign: '-2px' }} /> {studyDue.length} study item{studyDue.length > 1 ? 's' : ''} due within a week —{' '}
-            <button type="button" className="linklike" onClick={() => go('study')}>
-              open Study
-            </button>
-          </p>
-        )}
-        <div className="row gap mt-sm">
-          <Btn variant="soft" size="sm" onClick={() => openModal('task')}><Plus size={15} /> Task</Btn>
-          <Btn variant="soft" size="sm" onClick={() => openModal('journal')}><Plus size={15} /> Journal</Btn>
-        </div>
+    <Card className="widget progress-widget" title="Today" sub={`${p.done} of ${p.total} done`}>
+      <Progress value={p.done} max={Math.max(1, p.total)} />
+      <p className="progress-msg">{progressMessage(p)}</p>
+      <div className="quick-chips mt-sm">
+        <Chip onClick={() => openModal('task')}><Plus size={14} /> Task</Chip>
+        <Chip onClick={() => { go('hair'); openModal('wash') }}><Droplets size={14} /> Log wash</Chip>
+        <Chip onClick={() => openModal('timer')}><TimerIcon size={14} /> Focus</Chip>
+        <Chip onClick={() => openModal('journal')}><FileText size={14} /> Journal</Chip>
       </div>
     </Card>
   )
 }
 
+function ShortcutsWidget() {
+  const { go } = useApp()
+  const store = useStore()
+  const on = (m) => !m || store.state.settings.modules[m] !== false
+  const shortcuts = [
+    { id: 'study', label: 'Study', route: 'study', icon: BookOpen },
+    { id: 'hair', label: 'Hair Care', route: 'hair', icon: Droplets },
+    { id: 'skincare', label: 'Skincare', route: 'skincare', icon: Sun, module: 'skincare' },
+    { id: 'habits', label: 'Habits', route: 'habits', icon: Check, module: 'habits' },
+    { id: 'goals', label: 'Goals', route: 'goals', icon: ClipboardList, module: 'goals' },
+  ].filter((s) => on(s.module))
+
+  return (
+    <div className="shortcut-row">
+      {shortcuts.map((s) => (
+        <button key={s.id} type="button" className="shortcut" onClick={() => go(s.route)}>
+          <span className="shortcut-icon" aria-hidden="true"><Icon icon={s.icon} size={18} /></span>
+          <span className="shortcut-label">{s.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- schedule
+const KIND_ICONS = { task: CheckSquare, 'routine-step': Sun, habit: Check, study: BookOpen }
+
+function ScheduleWidget() {
+  const store = useStore()
+  const { go, openModal } = useApp()
+  const today = todayISO()
+  const { items } = daySchedule(store.state, today)
+
+  const openItem = (item) => {
+    if (item.open?.modal) openModal(item.open.modal, item.open.props || {})
+    else if (item.open?.route) go(item.open.route)
+  }
+
+  const reschedule = (item) => {
+    if (item.kind === 'task' && item.open?.props?.task) {
+      openModal('task', { task: item.open.props.task })
+      return
+    }
+    if (item.kind === 'study' && item.open?.props?.item) {
+      openModal('studyItem', { item: item.open.props.item })
+      return
+    }
+    go(item.open?.route || 'calendar')
+  }
+
+  const toggle = (item) => {
+    if (item.kind === 'task') {
+      const t = item.open?.props?.task
+      if (t) act(store, 'toggleTaskDone', t.id, today)
+      return
+    }
+    if (item.kind === 'habit') {
+      act(store, 'setHabitCheckin', item.key.split(':')[1], today, item.done ? null : true)
+      return
+    }
+    openItem(item) // routine steps & study items are completed in their module
+  }
+
+  return (
+    <Card
+      className="widget"
+      title="Today's schedule"
+      sub="Chronological — from your real records"
+      actions={<Btn variant="ghost" size="sm" onClick={() => go('calendar')}>Calendar <ArrowRight size={14} /></Btn>}
+    >
+      {items.length === 0 ? (
+        <EmptyState
+          icon={Clock}
+          title="Nothing scheduled today"
+          text="Tasks, routines, habits and study items you plan will appear here in time order."
+        >
+          <Btn variant="primary" size="sm" onClick={() => openModal('task')}><Plus size={15} /> Add a task</Btn>
+        </EmptyState>
+      ) : (
+        <div className="stack-sm">
+          {items.map((item) => (
+            <div key={item.key} className={`schedule-row ${item.done ? 'done' : ''}`}>
+              <button type="button" className={`btn-check ${item.done ? 'on' : ''}`} onClick={() => toggle(item)} aria-label={`Mark ${item.title} ${item.done ? 'not done' : 'done'}`}>
+                {item.done ? <Check size={15} strokeWidth={2.5} /> : ''}
+              </button>
+              <button type="button" className="schedule-main" onClick={() => openItem(item)}>
+                <span className="ellipsis">{item.title}</span>
+                <span className="muted-sm schedule-meta">
+                  <Icon icon={KIND_ICONS[item.kind] || CheckSquare} size={12} />
+                  {item.time ? formatTime(item.time) : 'no time set'}
+                  {item.durationMin ? ` · ${item.durationMin} min` : ''}
+                  {item.priority && item.priority !== 'normal' ? ` · ${item.priority}` : ''}
+                  {item.detail ? ` · ${item.detail}` : ''}
+                </span>
+              </button>
+              <button type="button" className="btn-icon" onClick={() => reschedule(item)} aria-label={`Reschedule ${item.title}`} title="Edit or reschedule">
+                <Pencil size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
+  )
+}
+
+// ---------------------------------------------------------------- conflicts
+function ConflictsWidget() {
+  const today = todayISO()
+  const store = useStore()
+  const conflicts = useMemo(() => scheduleConflicts(store.state, today), [store.state, today])
+  if (conflicts.length === 0) return null
+
+  return (
+    <Card className="widget warn-widget" title="Schedule conflicts" sub="Overlapping timed items today">
+      <div className="stack-sm">
+        {conflicts.map((c) => (
+          <div key={`${c.a.key}:${c.b.key}`} className="conflict-row">
+            <AlertTriangle size={15} style={{ color: 'var(--gold)', flexShrink: 0 }} />
+            <span>
+              <strong>{c.a.title}</strong> ({formatTime(c.a.time)}, {c.a.minutes} min) overlaps{' '}
+              <strong>{c.b.title}</strong> ({formatTime(c.b.time)}, {c.b.minutes} min) by {c.overlapMin} min.
+              Move one, or keep both if that is intentional.
+            </span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+// ---------------------------------------------------------------- deadlines
+function DeadlinesWidget() {
+  const store = useStore()
+  const { go } = useApp()
+  const today = todayISO()
+  const overdue = studyOverdue(store.state, today)
+  const deadlines = useMemo(() => upcomingDeadlines(store.state, today, 14), [store.state, today])
+  if (overdue.length === 0 && deadlines.length === 0) return null
+
+  return (
+    <Card className="widget" title="Upcoming deadlines" sub="Study items and goal targets, next 14 days">
+      <div className="stack-sm">
+        {overdue.length > 0 && (
+          <p className="muted-sm warn"><AlertTriangle size={14} style={{ verticalAlign: '-2px' }} /> {overdue.length} overdue study item{overdue.length > 1 ? 's' : ''} — reschedule without guilt.</p>
+        )}
+        {deadlines.map((d) => (
+          <button key={d.key} type="button" className="row-link" onClick={() => go(d.route)}>
+            <span className="ellipsis"><Icon icon={d.kind === 'goal' ? ClipboardList : BookOpen} size={14} /> {d.title}</span>
+            <Badge tone={d.date === today ? 'warn' : ''}>{relDays(d.date)}</Badge>
+          </button>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+// ---------------------------------------------------------------- recently done
+function RecentWidget() {
+  const store = useStore()
+  const today = todayISO()
+  const list = useMemo(() => recentlyCompleted(store.state, today, 2), [store.state, today])
+  if (list.length === 0) return null
+
+  return (
+    <Card className="widget" title="Recently completed" sub="Your real completions, last 3 days">
+      <div className="stack-sm">
+        {list.slice(0, 6).map((i) => (
+          <div key={i.key} className="row-link static">
+            <span className="ellipsis"><Check size={14} style={{ color: 'var(--sage)' }} /> {i.title}</span>
+            <span className="muted-sm">{i.date === today ? 'today' : relDays(i.date)}</span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+// ---------------------------------------------------------------- wash
 function NextWashWidget() {
   const store = useStore()
   const { openModal, go } = useApp()
@@ -131,7 +378,7 @@ function NextWashWidget() {
     <Card
       className="widget wash-widget"
       title="Hair wash"
-      actions={<Btn variant="ghost" size="sm" onClick={() => go('hair')}>Hair Care →</Btn>}
+      actions={<Btn variant="ghost" size="sm" onClick={() => go('hair')}>Hair Care <ArrowRight size={14} /></Btn>}
     >
       {!last ? (
         <EmptyState art={<ArtWash />} title="No washes logged yet" text="Log your first wash whenever you're ready — no questionnaire needed.">
@@ -176,6 +423,7 @@ function NextWashWidget() {
   )
 }
 
+// ---------------------------------------------------------------- habits
 function HabitsWidget() {
   const store = useStore()
   const { go } = useApp()
@@ -183,7 +431,7 @@ function HabitsWidget() {
   const habits = store.state.habits.filter((h) => !h.archived && !h.paused && habitScheduledOn(h, today))
 
   return (
-    <Card className="widget" title="Habits today" actions={<Btn variant="ghost" size="sm" onClick={() => go('habits')}>All →</Btn>}>
+    <Card className="widget" title="Habits today" actions={<Btn variant="ghost" size="sm" onClick={() => go('habits')}>All <ArrowRight size={14} /></Btn>}>
       {habits.length === 0 ? (
         <p className="muted-sm">No habits scheduled for today. Create one in the Habits section.</p>
       ) : (
@@ -216,6 +464,7 @@ function HabitsWidget() {
   )
 }
 
+// ---------------------------------------------------------------- study
 function StudyWidget() {
   const store = useStore()
   const { go, openModal } = useApp()
@@ -227,17 +476,14 @@ function StudyWidget() {
     .slice(0, 3)
 
   return (
-    <Card className="widget" title="Study" actions={<Btn variant="ghost" size="sm" onClick={() => go('study')}>Open →</Btn>}>
+    <Card className="widget" title="Study" actions={<Btn variant="ghost" size="sm" onClick={() => go('study')}>Open <ArrowRight size={14} /></Btn>}>
       {overdue.length === 0 && upcoming.length === 0 ? (
         <p className="muted-sm">No deadlines ahead — you're all clear.</p>
       ) : (
         <div className="stack-sm">
-          {overdue.length > 0 && (
-            <p className="muted-sm warn"><AlertTriangle size={14} style={{ verticalAlign: '-2px' }} /> {overdue.length} overdue item{overdue.length > 1 ? 's' : ''}</p>
-          )}
           {upcoming.map((i) => (
             <button key={i.id} type="button" className="row-link" onClick={() => go('study')}>
-              <span className="ellipsis"><Icon icon={i.type === 'exam' ? ClipboardList : BookOpen} size={15} /> {i.title}</span>
+              <span className="ellipsis"><BookOpen size={14} /> {i.title}</span>
               <Badge tone={i.dueDate === today ? 'warn' : ''}>{relDays(i.dueDate)}</Badge>
             </button>
           ))}
@@ -248,6 +494,7 @@ function StudyWidget() {
   )
 }
 
+// ---------------------------------------------------------------- weekly
 function WeeklyWidget() {
   const store = useStore()
   const days = weeklyActivity(store.state)
@@ -293,7 +540,7 @@ function SkinWidget() {
   const sunscreen = store.state.settings.reminders.sunscreen
 
   return (
-    <Card className="widget" title="Skincare today" actions={<Btn variant="ghost" size="sm" onClick={() => go('skincare')}>Open →</Btn>}>
+    <Card className="widget" title="Skincare today" actions={<Btn variant="ghost" size="sm" onClick={() => go('skincare')}>Open <ArrowRight size={14} /></Btn>}>
       <div className="stack-sm">
         {amP && (
           <div className="row-link static">
@@ -314,8 +561,12 @@ function SkinWidget() {
 }
 
 const WIDGETS = {
-  greeting: GreetingWidget,
-  today: TodayWidget,
+  greeting: HeaderWidget,
+  progress: ProgressWidget,
+  schedule: ScheduleWidget,
+  conflicts: ConflictsWidget,
+  deadlines: DeadlinesWidget,
+  recent: RecentWidget,
   nextWash: NextWashWidget,
   habits: HabitsWidget,
   study: StudyWidget,
@@ -326,12 +577,21 @@ const WIDGETS = {
 
 export default function Home() {
   const store = useStore()
+  const [customOpen, setCustomOpen] = useState(false)
   const widgets = store.state.settings.widgets.filter((w) => w.on && WIDGETS[w.id])
   const skinOn = store.state.settings.modules.skincare !== false
+
+  const toggleWidget = (id) => {
+    const cur = store.state.settings.widgets
+    act(store, 'setSetting', {
+      widgets: cur.map((w) => (w.id === id ? { ...w, on: !w.on } : w)),
+    })
+  }
 
   return (
     <div className="page home">
       <h1 className="page-title sr-only">Home</h1>
+      <ShortcutsWidget />
       <div className="widget-grid">
         {widgets
           .filter((w) => (w.id === 'skin' ? skinOn : true))
@@ -340,6 +600,21 @@ export default function Home() {
             return <W key={w.id} />
           })}
       </div>
+      <div className="row center">
+        <Btn variant="ghost" size="sm" onClick={() => setCustomOpen(true)}><Pencil size={14} /> Customize this dashboard</Btn>
+      </div>
+      {customOpen && (
+        <Modal title="Customize dashboard" onClose={() => setCustomOpen(false)}>
+          <div className="stack-sm">
+            <p className="muted-sm">Hide sections you do not need. Your choice is saved on this device.</p>
+            {store.state.settings.widgets.map((w) => (
+              <CheckRow key={w.id} checked={!!w.on} onChange={() => toggleWidget(w.id)}>
+                {WIDGET_LABELS[w.id] || w.id}
+              </CheckRow>
+            ))}
+          </div>
+        </Modal>
+      )}
       <p className="fineprint center">
         Your data lives only in this browser. It is not synced between devices unless you export a backup yourself.
       </p>

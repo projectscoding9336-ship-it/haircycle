@@ -20,6 +20,8 @@ export default function TaskForm({ task, occurrenceDate }) {
     notes: task?.notes || '',
     date: occurrenceDate || task?.date || todayISO(),
     time: task?.time || '',
+    durationMin: task?.durationMin || '',
+    priority: task?.priority || 'normal',
     category: task?.category || 'general',
     recFreq: task?.recurrence?.freq || '',
     recInterval: task?.recurrence?.interval || 1,
@@ -38,7 +40,11 @@ export default function TaskForm({ task, occurrenceDate }) {
     const recurrence = f.recFreq
       ? { freq: f.recFreq, interval: Math.max(1, Number(f.recInterval) || 1), until: f.recUntil || '', days: f.recFreq === 'weekly' ? f.recDays : [] }
       : null
-    const base = { title, notes: f.notes.trim(), date: f.date, time: f.time, category: f.category }
+    const base = {
+      title, notes: f.notes.trim(), date: f.date, time: f.time, category: f.category,
+      durationMin: Number(f.durationMin) || null,
+      priority: f.priority || 'normal',
+    }
 
     if (editingSeries && scope === 'occurrence') {
       act(store, 'detachOccurrence', task.id, occurrenceDate, base)
@@ -97,6 +103,24 @@ export default function TaskForm({ task, occurrenceDate }) {
         </Field>
         <Field label="Time (optional)">
           <TextInput type="time" value={f.time} onChange={(e) => set({ time: e.target.value })} />
+        </Field>
+      </div>
+
+      <div className="grid-2">
+        <Field label="Estimated minutes (optional)" hint="Used for conflict detection.">
+          <TextInput type="number" min="0" max="720" step="5" value={f.durationMin} onChange={(e) => set({ durationMin: e.target.value })} placeholder="e.g. 30" />
+        </Field>
+        <Field label="Priority">
+          <Segmented
+            options={[
+              { id: 'normal', label: 'Normal' },
+              { id: 'high', label: 'High' },
+              { id: 'low', label: 'Low' },
+            ]}
+            value={f.priority}
+            onChange={(v) => set({ priority: v })}
+            ariaLabel="Priority"
+          />
         </Field>
       </div>
 

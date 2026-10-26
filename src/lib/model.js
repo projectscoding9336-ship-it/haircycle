@@ -130,10 +130,14 @@ export const JOURNAL_FIELDS = {
 export function defaultWidgets() {
   return [
     { id: 'greeting', on: true },
-    { id: 'today', on: true },
+    { id: 'progress', on: true },
+    { id: 'schedule', on: true },
     { id: 'nextWash', on: true },
     { id: 'habits', on: true },
     { id: 'study', on: true },
+    { id: 'deadlines', on: true },
+    { id: 'conflicts', on: true },
+    { id: 'recent', on: true },
     { id: 'weekly', on: true },
     { id: 'focus', on: true },
     { id: 'skin', on: true },
@@ -141,14 +145,26 @@ export function defaultWidgets() {
 }
 
 export const WIDGET_LABELS = {
-  greeting: 'Greeting',
-  today: "Today's tasks & routines",
+  greeting: 'Greeting & quick add',
+  progress: 'Daily progress',
+  schedule: "Today's schedule",
   nextWash: 'Next hair wash',
   habits: 'Habit progress',
   study: 'Study deadlines',
+  deadlines: 'Upcoming deadlines',
+  conflicts: 'Schedule conflicts',
+  recent: 'Recently completed',
   weekly: 'Weekly activity',
   focus: 'Focus timer',
   skin: 'Skincare today',
+}
+
+// Merge a saved widget list with current defaults: keep the user's on/off
+// choices, add any widgets introduced by newer versions (default on).
+export function mergeWidgets(saved) {
+  if (!Array.isArray(saved)) return defaultWidgets()
+  const byId = new Map(saved.map((w) => [w.id, !!w.on]))
+  return defaultWidgets().map((w) => (byId.has(w.id) ? { id: w.id, on: byId.get(w.id) } : w))
 }
 
 const LEGACY_WASH_ROUTINE = [
@@ -200,6 +216,7 @@ export function defaultState() {
     settings: {
       theme: 'system',
       sidebarCollapsed: false,
+      displayName: '',
       washIntervalDays: 3,
       nextWashDate: null,
       modules: { skincare: true, study: true, habits: true, goals: true },
@@ -306,7 +323,7 @@ function ensureV2Shape(parsed) {
       ...(parsed.settings || {}),
       modules: { ...base.settings.modules, ...(parsed.settings?.modules || {}) },
       reminders: { ...base.settings.reminders, ...(parsed.settings?.reminders || {}) },
-      widgets: Array.isArray(parsed.settings?.widgets) && parsed.settings.widgets.length ? parsed.settings.widgets : base.settings.widgets,
+      widgets: mergeWidgets(parsed.settings?.widgets),
     },
   }
   s.washes = Array.isArray(parsed.washes) ? parsed.washes.map((w) => migrateWashV1(w) && { ...migrateWashV1(w), ...w }) : []
