@@ -529,6 +529,10 @@ a { color: var(--accent-strong); }
   transition: transform 0.08s ease; position: relative; overflow: hidden;
 }
 .cal-cell:active { transform: scale(0.95); }
+/* Week view: taller cells, acting as day cards */
+.cal-week-grid .cal-cell { min-height: 92px; align-items: stretch; padding: 6px 5px; }
+.cal-week-grid .cal-daynum { text-align: left; }
+.cal-week-grid .cal-mini-badges { justify-content: flex-start; }
 .cal-blank { background: transparent; pointer-events: none; }
 .cal-daynum { font-size: 0.78rem; font-weight: 600; }
 .cal-cell.is-today { background: var(--accent); color: #fff; }
@@ -550,6 +554,7 @@ a { color: var(--accent-strong); }
 .mb.habit.full { color: var(--sage); }
 .mb.routine { color: var(--muted); }
 .mb.routine.full { color: var(--sage); }
+.mb.goal { color: var(--gold); }
 .cal-cell.is-today .mb { color: #fff; }
 .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.7rem; color: var(--muted); }
 .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }

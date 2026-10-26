@@ -1,20 +1,27 @@
-// Unified calendar: washes, tasks, study items, habits and routines in one
-// view with filters, month/agenda views and a full day panel.
+// Unified calendar: washes, tasks, study items & sessions, habits, routines
+// and goal deadlines in one view — month/week/agenda, category filters,
+// conflict detection and a full day panel that edits the underlying records.
 import { useMemo, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, Chip, Modal, Segmented } from './ui.jsx'
 import { act } from '../lib/act-helper.js'
-import { dayBadges, EVENT_TYPES, eventsForDay } from '../lib/events.js'
-import { addDays, compareISO, formatDate, formatTime, monthMatrix, relDays, todayISO } from '../lib/dates.js'
+import { dayBadges, EVENT_TYPES, eventConflicts, eventsForDay, moduleOn } from '../lib/events.js'
+import { addDays, compareISO, formatDate, formatTime, monthMatrix, relDays, todayISO, weekDays } from '../lib/dates.js'
 import { habitDoneOn, habitTarget } from '../lib/stats.js'
-import { BookOpen, Check, CheckSquare, Droplets, Icon, ListChecks, Minus, Plus, Repeat } from './icons.jsx'
+import {
+  AlertTriangle, BookOpen, Check, CheckSquare, Droplets, Icon, ListChecks,
+  Minus, Plus, Repeat, Target, Timer,
+} from './icons.jsx'
 
 // Icon per event type (kept out of the pure events lib on purpose).
-const TYPE_ICONS = { wash: Droplets, task: CheckSquare, study: BookOpen, habit: Repeat, routine: ListChecks }
+const TYPE_ICONS = { wash: Droplets, task: CheckSquare, study: BookOpen, habit: Repeat, routine: ListChecks, goal: Target }
+// Which module toggle controls each event type (null = always shown).
+const TYPE_MODULES = { wash: null, task: null, study: 'study', session: 'study', habit: 'habits', routine: null, goal: 'goals' }
 
 const VIEWS = [
   { id: 'month', label: 'Month' },
+  { id: 'week', label: 'Week' },
   { id: 'agenda', label: 'Agenda' },
 ]
 
@@ -26,14 +33,32 @@ function DayPanel({ iso, onClose }) {
   const washes = events.filter((e) => e.type === 'wash' && !e.planned)
   const tasks = events.filter((e) => e.type === 'task')
   const study = events.filter((e) => e.type === 'study')
+  const sessions = events.filter((e) => e.type === 'session')
   const habits = events.filter((e) => e.type === 'habit')
   const routines = events.filter((e) => e.type === 'routine')
+  const goals = events.filter((e) => e.type === 'goal')
+  const conflicts = eventConflicts(events)
 
   return (
     <Modal title={formatDate(iso, 'long')} onClose={onClose} wide>
       <p className="muted-sm mb-sm">{relDays(iso)}</p>
 
       {planned && <p className="banner planned-banner">○ Planned wash day</p>}
+
+      {conflicts.length > 0 && (
+        <div className="conflict-row mb-sm">
+          <AlertTriangle size={15} style={{ color: 'var(--gold)', flexShrink: 0 }} />
+          <span>
+            {conflicts.map((c, i) => (
+              <span key={i}>
+                {i > 0 && ' '}
+                <strong>{c.a.title}</strong> overlaps <strong>{c.b.title}</strong> by {c.overlapMin} min.
+              </span>
+            ))}{' '}
+            Move one, or keep both if that is intentional.
+          </span>
+        </div>
+      )}
 
       {(washes.length > 0 || planned) && (
         <section className="day-section">
@@ -65,6 +90,7 @@ function DayPanel({ iso, onClose }) {
                 <span className={e.done ? 'strike' : ''}>{e.title}</span>
                 <span className="muted-sm">
                   {e.time ? formatTime(e.time) : ''}
+                  {e.durationMin ? ` · ${e.durationMin} min` : ''}
                   {e.recurring ? ' · repeats' : ''} · {e.category}
                 </span>
               </span>
@@ -76,7 +102,7 @@ function DayPanel({ iso, onClose }) {
         </section>
       )}
 
-      {study.length > 0 && (
+      {(study.length > 0 || sessions.length > 0) && (
         <section className="day-section">
           <h3 className="day-sec-title"><BookOpen size={15} /> Study</h3>
           {study.map((e) => (
@@ -91,9 +117,20 @@ function DayPanel({ iso, onClose }) {
               </button>
               <span className="day-row-main">
                 <span className={e.done ? 'strike' : ''}>{e.title}</span>
-                <span className="muted-sm">{e.studyType}</span>
+                <span className="muted-sm">{e.studyType || 'due this day'}</span>
               </span>
               <button type="button" className="btn-mini" onClick={() => openModal('studyItem', { item: e.ref })}>Edit</button>
+            </div>
+          ))}
+          {sessions.map((e) => (
+            <div key={e.id} className="day-row">
+              <span className="day-row-main">
+                <span><Timer size={14} style={{ verticalAlign: '-2px' }} /> {e.title}</span>
+                <span className="muted-sm">
+                  {e.time ? formatTime(e.time) : ''}{e.minutes ? ` · ${e.minutes} min` : ''}{e.detail ? ` · ${e.detail}` : ''}
+                </span>
+              </span>
+              <button type="button" className="btn-mini" onClick={() => go('study')}>Open</button>
             </div>
           ))}
         </section>
@@ -147,6 +184,18 @@ function DayPanel({ iso, onClose }) {
         </section>
       )}
 
+      {goals.length > 0 && (
+        <section className="day-section">
+          <h3 className="day-sec-title"><Target size={15} /> Goal deadlines</h3>
+          {goals.map((e) => (
+            <button key={e.id} type="button" className="row-link" onClick={() => go('goals')}>
+              <span><Target size={14} style={{ verticalAlign: '-2px' }} /> {e.title}</span>
+              <Badge tone="warn">due</Badge>
+            </button>
+          ))}
+        </section>
+      )}
+
       {events.length === 0 && <p className="muted-sm">Nothing on this date.</p>}
 
       <div className="row gap wrap mt-sm">
@@ -158,6 +207,42 @@ function DayPanel({ iso, onClose }) {
     </Modal>
   )
 }
+
+// One compact cell shared by month and week grids.
+function DayCell({ iso, evts, today, onOpen }) {
+  const b = dayBadges(evts)
+  const taskTotal = b.task
+  return (
+    <button
+      key={iso}
+      type="button"
+      className={`cal-cell multi ${iso === today ? 'is-today' : ''}`}
+      onClick={() => onOpen(iso)}
+      aria-label={`${formatDate(iso, 'short')} — ${evts.length} event(s)`}
+    >
+      <span className="cal-daynum">{Number(iso.slice(8, 10))}</span>
+      <span className="cal-mini-badges">
+        {b.wash > 0 && <span className="mb wash" title={`${b.wash} wash(es)`}><Droplets size={11} />{b.wash > 1 ? b.wash : ''}</span>}
+        {b.planned && <span className="mb planned" title="Planned wash">○</span>}
+        {taskTotal > 0 && <span className={`mb task ${b.taskDone === taskTotal ? 'full' : ''}`} title={`${b.taskDone}/${taskTotal} tasks`}><Check size={11} />{taskTotal}</span>}
+        {b.study > 0 && <span className="mb study" title={`${b.study} study item(s)`}><BookOpen size={11} /></span>}
+        {b.session > 0 && <span className="mb study" title={`${b.session} session(s), ${b.sessionMin} min`}><Timer size={11} />{b.sessionMin || ''}</span>}
+        {b.habit > 0 && <span className={`mb habit ${b.habitDone === b.habit ? 'full' : ''}`} title={`${b.habitDone}/${b.habit} habits`}><Repeat size={11} /></span>}
+        {b.routine > 0 && <span className={`mb routine ${b.routineDone === b.routine ? 'full' : ''}`} title="Routines"><ListChecks size={11} /></span>}
+        {b.goal > 0 && <span className="mb goal" title="Goal deadline"><Target size={11} /></span>}
+      </span>
+    </button>
+  )
+}
+
+const LEGEND = (
+  <div className="cal-legend wrap">
+    <span><Droplets size={13} /> wash</span><span>○ planned</span>
+    <span><Check size={13} /> tasks (done/total)</span><span><BookOpen size={13} /> study due</span>
+    <span><Timer size={13} /> study min</span><span><Repeat size={13} /> habits</span>
+    <span><ListChecks size={13} /> routines</span><span><Target size={13} /> goal deadline</span>
+  </div>
+)
 
 export default function CalendarPage() {
   const store = useStore()
@@ -171,21 +256,28 @@ export default function CalendarPage() {
   const cDate = useMemo(() => new Date(cursor + 'T00:00:00'), [cursor])
   const monthLabel = cDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
   const cells = useMemo(() => monthMatrix(cDate.getFullYear(), cDate.getMonth()), [cDate])
+  const week = useMemo(() => weekDays(cursor), [cursor])
 
   const active = filters.size === 0 ? null : filters
   const dayEvents = useMemo(() => {
     const map = {}
-    for (const iso of cells) {
-      if (!iso) continue
-      map[iso] = eventsForDay(store.state, iso, active)
+    const collect = (isoList) => {
+      for (const iso of isoList) {
+        if (!iso) continue
+        map[iso] = eventsForDay(store.state, iso, active)
+      }
     }
+    if (view === 'month') collect(cells)
+    else if (view === 'week') collect(week)
     return map
-  }, [cells, store.state, active])
+  }, [cells, week, view, store.state, active])
 
   const shift = (delta) => {
     if (view === 'month') {
       const d = new Date(cDate.getFullYear(), cDate.getMonth() + delta, 1)
       setCursor(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`)
+    } else if (view === 'week') {
+      setCursor(addDays(cursor, delta * 7))
     } else {
       setCursor(addDays(cursor, delta * 14))
     }
@@ -210,19 +302,27 @@ export default function CalendarPage() {
     })
   }
 
+  // Chips only for event types whose module is enabled.
+  const visibleTypes = EVENT_TYPES.filter((t) => {
+    const mod = TYPE_MODULES[t.id]
+    return !mod || moduleOn(store.state, mod)
+  })
+
+  const weekLabel = `${formatDate(week[0], 'short')} – ${formatDate(week[6], 'short')}`
+
   return (
     <div className="page">
       <header className="page-head">
         <div>
           <h1 className="page-title">Calendar</h1>
-          <p className="page-sub">Everything in one place — washes, tasks, study, habits and routines.</p>
+          <p className="page-sub">Everything in one place — washes, tasks, study, habits, routines and goal deadlines.</p>
         </div>
         <Btn variant="primary" onClick={() => openModal('task', { occurrenceDate: today })}><Plus size={16} /> Task</Btn>
       </header>
 
       <div className="cal-filter-row">
         <Chip on={filters.size === 0} onClick={() => setFilters(new Set())}>All</Chip>
-        {EVENT_TYPES.map((t) => (
+        {visibleTypes.map((t) => (
           <Chip key={t.id} on={filters.has(t.id)} onClick={() => toggleFilter(t.id)}>
             <Icon icon={TYPE_ICONS[t.id]} size={14} /> {t.label}
           </Chip>
@@ -233,7 +333,7 @@ export default function CalendarPage() {
         <header className="cal-toolbar">
           <div className="cal-nav">
             <button type="button" className="btn-icon" onClick={() => shift(-1)} aria-label="Previous">‹</button>
-            <span className="cal-month">{view === 'month' ? monthLabel : `From ${formatDate(cursor, 'short')}`}</span>
+            <span className="cal-month">{view === 'month' ? monthLabel : view === 'week' ? weekLabel : `From ${formatDate(cursor, 'short')}`}</span>
             <button type="button" className="btn-icon" onClick={() => shift(1)} aria-label="Next">›</button>
           </div>
           <div className="cal-tools">
@@ -248,53 +348,57 @@ export default function CalendarPage() {
               {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => <span key={d}>{d}</span>)}
             </div>
             <div className="cal-grid">
-              {cells.map((iso, i) => {
-                if (!iso) return <span key={`b${i}`} className="cal-cell cal-blank" />
-                const evts = dayEvents[iso] || []
-                const b = dayBadges(evts)
-                const isToday = iso === today
-                const taskTotal = b.task
-                return (
-                  <button key={iso} type="button" className={`cal-cell multi ${isToday ? 'is-today' : ''}`} onClick={() => setSelected(iso)} aria-label={`${iso} — ${evts.length} event(s)`}>
-                    <span className="cal-daynum">{Number(iso.slice(8, 10))}</span>
-                    <span className="cal-mini-badges">
-                      {b.wash > 0 && <span className="mb wash" title={`${b.wash} wash(es)`}><Droplets size={11} />{b.wash > 1 ? b.wash : ''}</span>}
-                      {b.planned && <span className="mb planned" title="Planned wash">○</span>}
-                      {taskTotal > 0 && <span className={`mb task ${b.taskDone === taskTotal ? 'full' : ''}`} title={`${b.taskDone}/${taskTotal} tasks`}><Check size={11} />{taskTotal}</span>}
-                      {b.study > 0 && <span className="mb study" title={`${b.study} study item(s)`}><BookOpen size={11} /></span>}
-                      {b.habit > 0 && <span className={`mb habit ${b.habitDone === b.habit ? 'full' : ''}`} title={`${b.habitDone}/${b.habit} habits`}><Repeat size={11} /></span>}
-                      {b.routine > 0 && <span className={`mb routine ${b.routineDone === b.routine ? 'full' : ''}`} title="Routines"><ListChecks size={11} /></span>}
-                    </span>
-                  </button>
-                )
-              })}
+              {cells.map((iso, i) =>
+                iso ? (
+                  <DayCell key={iso} iso={iso} evts={dayEvents[iso] || []} today={today} onOpen={setSelected} />
+                ) : (
+                  <span key={`b${i}`} className="cal-cell cal-blank" />
+                ),
+              )}
             </div>
-            <div className="cal-legend wrap">
-              <span><Droplets size={13} /> wash</span><span>○ planned</span><span><Check size={13} /> tasks (done/total)</span><span><BookOpen size={13} /> study</span><span><Repeat size={13} /> habits</span><span><ListChecks size={13} /> routines</span>
+            {LEGEND}
+          </>
+        )}
+
+        {view === 'week' && (
+          <>
+            <div className="cal-grid cal-weekdays" aria-hidden="true">
+              {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => <span key={d}>{d}</span>)}
             </div>
+            <div className="cal-grid cal-week-grid">
+              {week.map((iso) => (
+                <DayCell key={iso} iso={iso} evts={dayEvents[iso] || []} today={today} onOpen={setSelected} />
+              ))}
+            </div>
+            {LEGEND}
           </>
         )}
 
         {view === 'agenda' && (
           <div className="agenda-list">
             {agendaDays.length === 0 && <p className="muted-sm">Nothing in the next 45 days with the current filters.</p>}
-            {agendaDays.map(({ iso, evts }) => (
-              <button key={iso} type="button" className="agenda-row" onClick={() => setSelected(iso)}>
-                <span className="agenda-date">
-                  <strong>{formatDate(iso, 'short')}</strong>
-                  <span className="muted-sm">{relDays(iso)}</span>
-                </span>
-                <span className="agenda-body wrap">
-                  {dayBadges(evts).wash > 0 && <Badge><Droplets size={13} /> {dayBadges(evts).wash}</Badge>}
-                  {dayBadges(evts).planned && <Badge tone="warn">○ planned</Badge>}
-                  {dayBadges(evts).task > 0 && <Badge tone="soft"><Check size={13} /> {dayBadges(evts).taskDone}/{dayBadges(evts).task}</Badge>}
-                  {dayBadges(evts).study > 0 && <Badge tone="soft"><BookOpen size={13} /> {dayBadges(evts).study}</Badge>}
-                  {dayBadges(evts).habit > 0 && <Badge tone="soft"><Repeat size={13} /> {dayBadges(evts).habitDone}/{dayBadges(evts).habit}</Badge>}
-                  {dayBadges(evts).routine > 0 && <Badge tone="soft"><ListChecks size={13} /> {dayBadges(evts).routine}</Badge>}
-                </span>
-                <span className="chev" aria-hidden="true">›</span>
-              </button>
-            ))}
+            {agendaDays.map(({ iso, evts }) => {
+              const b = dayBadges(evts)
+              return (
+                <button key={iso} type="button" className="agenda-row" onClick={() => setSelected(iso)}>
+                  <span className="agenda-date">
+                    <strong>{formatDate(iso, 'short')}</strong>
+                    <span className="muted-sm">{relDays(iso)}</span>
+                  </span>
+                  <span className="agenda-body wrap">
+                    {b.wash > 0 && <Badge><Droplets size={13} /> {b.wash}</Badge>}
+                    {b.planned && <Badge tone="warn">○ planned</Badge>}
+                    {b.task > 0 && <Badge tone="soft"><Check size={13} /> {b.taskDone}/{b.task}</Badge>}
+                    {b.study > 0 && <Badge tone="soft"><BookOpen size={13} /> {b.study}</Badge>}
+                    {b.session > 0 && <Badge tone="soft"><Timer size={13} /> {b.sessionMin} min</Badge>}
+                    {b.habit > 0 && <Badge tone="soft"><Repeat size={13} /> {b.habitDone}/{b.habit}</Badge>}
+                    {b.routine > 0 && <Badge tone="soft"><ListChecks size={13} /> {b.routine}</Badge>}
+                    {b.goal > 0 && <Badge tone="warn"><Target size={13} /> due</Badge>}
+                  </span>
+                  <span className="chev" aria-hidden="true">›</span>
+                </button>
+              )
+            })}
           </div>
         )}
       </Card>
