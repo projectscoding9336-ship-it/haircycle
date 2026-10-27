@@ -9,6 +9,7 @@ import { act } from '../lib/act-helper.js'
 import { AI_MODULE_LABELS, AI_MODULES } from '../lib/model.js'
 import { HIVE_DEFAULTS, hasSessionKey, resolveConfig, configReadiness, setSessionKey } from '../lib/ai/config.js'
 import { testConnection } from '../lib/ai/provider.js'
+import { PROACTIVE_DEFAULTS, learnedPreferences } from '../lib/ai/proactive.js'
 
 export default function SettingsAi() {
   const store = useStore()
@@ -24,6 +25,15 @@ export default function SettingsAi() {
   const cfg = resolveConfig(provider)
   const readiness = configReadiness(cfg)
   const usage = ai.usage || {}
+
+  const rawProactive = ai.proactive || {}
+  const proactive = {
+    ...PROACTIVE_DEFAULTS,
+    ...rawProactive,
+    quietHours: { ...PROACTIVE_DEFAULTS.quietHours, ...(rawProactive.quietHours || {}) },
+  }
+  const setProactive = (patch) => act(store, 'setAi', { proactive: { ...proactive, ...patch } })
+  const learned = learnedPreferences(ai.insightFeedback || [])
 
   const runTest = async () => {
     setTesting(true)
@@ -149,6 +159,71 @@ export default function SettingsAi() {
             </Btn>
           </div>
         </div>
+      </Card>
+
+      <Card title="Proactive gentle nudges (off by default)" sub="A small, locally computed tip may appear at the top of the assistant chat — never a pop-up, never during quiet hours.">
+        <div className="stack-sm">
+          <CheckRow checked={proactive.enabled === true} onChange={() => setProactive({ enabled: proactive.enabled !== true })}>
+            Show gentle nudges in the assistant chat
+          </CheckRow>
+          <div className="grid-2">
+            <Field label="Quiet hours start">
+              <TextInput type="time" value={proactive.quietHours.start} onChange={(e) => setProactive({ quietHours: { ...proactive.quietHours, start: e.target.value } })} aria-label="Quiet hours start" />
+            </Field>
+            <Field label="Quiet hours end">
+              <TextInput type="time" value={proactive.quietHours.end} onChange={(e) => setProactive({ quietHours: { ...proactive.quietHours, end: e.target.value } })} aria-label="Quiet hours end" />
+            </Field>
+          </div>
+          <Field label="Maximum nudges per day">
+            <Select
+              value={String(proactive.maxPerDay || 1)}
+              onChange={(e) => setProactive({ maxPerDay: Number(e.target.value) })}
+              options={[{ id: '1', label: '1' }, { id: '2', label: '2' }, { id: '3', label: '3' }]}
+            />
+          </Field>
+          <p className="fineprint">
+            Tips are computed on this device from your own records — no AI request is made to show one. Areas you turned off above are never nudged,
+            and after you mark a tip unhelpful that topic stays quiet for two weeks.
+          </p>
+        </div>
+      </Card>
+
+      <Card title="Learned from your feedback" sub="These lines are simple counts of your own 'helpful / not helpful' ratings — the model never writes them.">
+        {learned.length ? (
+          <ul className="stat-list">
+            {learned.map((p) => (
+              <li key={p.id}>
+                <span>{p.module ? AI_MODULE_LABELS[p.module] || p.module : 'Overall style'}</span>
+                <strong>{p.text}</strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted-sm">Nothing learned yet — rate a tip or an assistant reply and patterns will appear here.</p>
+        )}
+        <div className="row gap mt-sm">
+          <Btn
+            variant="ghost-danger"
+            size="sm"
+            onClick={async () => {
+              const ok = await confirm({
+                title: 'Delete feedback & learned preferences?',
+                body: 'All ratings you gave to tips and replies are erased, and the preferences derived from them disappear. Your records, memories and the activity log stay.',
+                confirmLabel: 'Delete',
+                danger: true,
+              })
+              if (ok) {
+                act(store, 'clearInsightFeedback')
+                toast('Feedback deleted')
+              }
+            }}
+          >
+            Delete feedback & learned preferences ({(ai.insightFeedback || []).length})
+          </Btn>
+        </div>
+        <p className="fineprint mt-sm">
+          Feedback stores only the area and your rating — never the conversation text, never the full tip. Deleting it is immediate.
+        </p>
       </Card>
 
       <Card title="Provider connection" sub="Where the AI model runs. Defaults work for most people — the technical bits are optional.">

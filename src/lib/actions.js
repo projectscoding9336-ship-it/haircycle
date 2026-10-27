@@ -434,6 +434,31 @@ export const deleteMemory = (state, id) => ({
 
 export const clearMemories = (state) => ({ ...state, ai: { ...state.ai, memories: [] } })
 
+// Per-message rating from the user ("was this helpful?"). Stored on the
+// message so it travels with the transcript; the UI also mirrors a compact
+// entry (area + rating only, never the text) into ai.insightFeedback.
+export const setMessageFeedback = (state, conversationId, messageId, fb) => ({
+  ...state,
+  ai: {
+    ...state.ai,
+    conversations: (state.ai.conversations || []).map((c) =>
+      c.id !== conversationId
+        ? c
+        : {
+            ...c,
+            messages: c.messages.map((m) =>
+              m.id === messageId
+                ? { ...m, fb: { rating: fb?.rating || 'partly', followUp: fb?.followUp || null, at: new Date().toISOString() } }
+                : m,
+            ),
+          },
+    ),
+  },
+})
+
+// Erases every stored feedback rating and the preferences derived from them.
+export const clearInsightFeedback = (state) => ({ ...state, ai: { ...state.ai, insightFeedback: [] } })
+
 const CONVERSATION_MAX = 20
 const MESSAGE_MAX = 60
 

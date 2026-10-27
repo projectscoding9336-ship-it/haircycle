@@ -7,6 +7,7 @@
 import { addDays, todayISO, formatDate } from '../dates.js'
 import { AI_MODULES } from '../model.js'
 import { localInsights } from './solver.js'
+import { learnedPreferences, feedbackSummary } from './proactive.js'
 import { occurrencesInRange } from '../recurrence.js'
 import {
   averageGap, habitStreak, lastWash, routineProgressOn, sortedWashes,
@@ -180,6 +181,23 @@ export function buildContext(state, { moduleAccess = {} } = {}) {
     }
   } catch {
     /* insights are best-effort */
+  }
+
+  // Feedback-derived preferences (mechanical counts of the user's own
+  // ratings) and the most recent ratings — helps the assistant adjust
+  // emphasis without any model-written memory.
+  try {
+    const learned = learnedPreferences(state.ai?.insightFeedback || [])
+    const recent = feedbackSummary(state.ai?.insightFeedback || [])
+    if (learned.length || recent.length) {
+      ctx.feedback = {
+        learnedPreferences: learned.map((p) => p.text),
+        recent: recent.length ? recent : undefined,
+        note: 'Derived only from the user\'s own ratings of past tips/replies — not memories, not editable prose.',
+      }
+    }
+  } catch {
+    /* feedback block is best-effort */
   }
 
   // Hard size guard: keep the context bounded.

@@ -728,6 +728,10 @@ a { color: var(--accent-strong); }
 .sim-list .sim-conflict::before { content: ''; }
 .sim-list .sim-uncertain { font-style: italic; color: var(--muted); }
 .sim-list .sim-uncertain::before { content: '?'; }
+.nudge-card { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 8%, var(--card)); }
+.msg-fb { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 1px 4px 2px; }
+.fb-btn { background: none; border: none; color: var(--muted); font-size: 0.72rem; cursor: pointer; padding: 2px 5px; border-radius: 6px; display: inline-flex; gap: 3px; align-items: center; font-family: inherit; }
+.fb-btn:hover { color: var(--accent-strong); background: var(--bg-soft); }
 .confirm-title { font-weight: 700; color: var(--danger); }
 .confirm-summary { font-size: 0.9rem; margin-top: 4px; }
 .error-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: var(--radius-sm); padding: 10px 12px; margin: 10px 0; font-size: 0.85rem; flex-wrap: wrap; }

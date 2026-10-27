@@ -103,7 +103,16 @@ export async function runTurn({
   })
   const history = (conversation || [])
     .slice(-12)
-    .map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || '').slice(0, 4000) }))
+    .map((m) => {
+      let content = String(m.text || '').slice(0, 4000)
+      // "Was this helpful?" ratings ride along as transcript annotations so
+      // the model can adapt — aggregate area+rating only, no extra text.
+      if (m.role === 'assistant' && m.fb?.rating) {
+        const label = m.fb.rating === 'helpful' ? 'helpful' : m.fb.rating === 'not_helpful' ? 'not helpful' : 'partly helpful'
+        content += `\n[user marked this reply: ${label}${m.fb.followUp ? ` — ${m.fb.followUp}` : ''}]`
+      }
+      return { role: m.role === 'assistant' ? 'assistant' : 'user', content }
+    })
     .filter((m) => m.content)
   const messages = [{ role: 'system', content: system }, ...history, { role: 'user', content: userText }]
 

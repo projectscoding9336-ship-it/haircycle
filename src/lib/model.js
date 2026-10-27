@@ -242,6 +242,19 @@ export function defaultState() {
       conversations: [],
       auditLog: [],
       pendingConfirmations: [],
+      // Feedback on tips/replies ("was this helpful?") + preferences derived
+      // from it. Aggregate only: area + rating, never conversation text.
+      // Keep in sync with lib/ai/proactive.js PROACTIVE_DEFAULTS (inlined
+      // here to avoid an import cycle — tests assert both match).
+      insightFeedback: [],
+      proactive: {
+        enabled: false, // opt-in
+        quietHours: { start: '22:00', end: '07:30' },
+        maxPerDay: 1,
+        cooldownDays: 7,
+        suppressDays: 14,
+        shown: [],
+      },
       usage: { requests: 0, promptTokens: 0, completionTokens: 0, lastUsedAt: null },
       provider: { mode: 'proxy', baseUrl: '', model: '', proxyPath: '' },
     },
@@ -349,6 +362,13 @@ function ensureV2Shape(parsed) {
     conversations: Array.isArray(parsed.ai?.conversations) ? parsed.ai.conversations : [],
     auditLog: Array.isArray(parsed.ai?.auditLog) ? parsed.ai.auditLog : [],
     pendingConfirmations: Array.isArray(parsed.ai?.pendingConfirmations) ? parsed.ai.pendingConfirmations : [],
+    insightFeedback: Array.isArray(parsed.ai?.insightFeedback) ? parsed.ai.insightFeedback : [],
+    proactive: {
+      ...base.ai.proactive,
+      ...(parsed.ai?.proactive || {}),
+      quietHours: { ...base.ai.proactive.quietHours, ...(parsed.ai?.proactive?.quietHours || {}) },
+      shown: Array.isArray(parsed.ai?.proactive?.shown) ? parsed.ai.proactive.shown : [],
+    },
   }
   return s
 }

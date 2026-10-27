@@ -7,7 +7,7 @@ import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, IconBtn, Select, Tabs, TextInput, useUI } from './ui.jsx'
 import { ArtAssistant } from './Art.jsx'
-import { AlertTriangle, Download, FileText, Icon, Lock, Plus, Shield, Sparkles, Square, Trash2, Wand2, X } from './icons.jsx'
+import { AlertTriangle, Download, FileText, Heart, Icon, Lock, Plus, Shield, Sparkles, Square, ThumbsDown, ThumbsUp, Trash2, Wand2, X } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import * as A from '../lib/actions.js'
 import { uid } from '../lib/id.js'
@@ -15,6 +15,8 @@ import { formatDate } from '../lib/dates.js'
 import { configReadiness, resolveConfig } from '../lib/ai/config.js'
 import { runTurn, confirmPending, denyPending, executeValidated, createPendingFromProposal, cancelProposal } from '../lib/ai/orchestrator.js'
 import { validateProposal } from '../lib/ai/proposal.js'
+import { guessModule } from '../lib/ai/context.js'
+import { dueInsight, recordInsightFeedback, recordInsightShown, setMessageFeedback as setMessageFbLocal } from '../lib/ai/proactive.js'
 import { AI_MODULE_LABELS } from '../lib/model.js'
 
 const TABS = [
@@ -46,7 +48,7 @@ function timeLabel(ts) {
   }
 }
 
-function Message({ m, streaming, onStop }) {
+function Message({ m, streaming, onStop, onRate, onFollowUp, fbStage }) {
   const isUser = m.role === 'user'
   const isNote = m.role === 'note'
   if (isNote) {
@@ -56,6 +58,7 @@ function Message({ m, streaming, onStop }) {
       </div>
     )
   }
+  const showFb = !isUser && m.role === 'assistant' && !streaming && !!onRate
   return (
     <div className={`bubble-row ${isUser ? 'me' : 'ai'}`}>
       <div className={`bubble ${isUser ? 'me' : 'ai'} ${streaming ? 'streaming' : ''}`}>
@@ -68,6 +71,43 @@ function Message({ m, streaming, onStop }) {
         )}
       </div>
       <span className="bubble-time">{timeLabel(m.ts)}</span>
+      {showFb && (
+        <div className="msg-fb">
+          {!m.fb ? (
+            <>
+              <span className="muted-sm">Was this helpful?</span>
+              <button type="button" className="fb-btn" onClick={() => onRate(m, 'helpful')}>
+                <ThumbsUp size={12} /> Helpful
+              </button>
+              <button type="button" className="fb-btn" onClick={() => onRate(m, 'partly')}>
+                Partly
+              </button>
+              <button type="button" className="fb-btn" onClick={() => onRate(m, 'not_helpful')}>
+                <ThumbsDown size={12} /> Not helpful
+              </button>
+            </>
+          ) : m.fb.followUp ? (
+            <span className="muted-sm">
+              Noted — thank you ({m.fb.followUp === 'resolved' ? 'glad it helped' : m.fb.followUp === 'remains' ? 'still open, I\'ll adjust' : 'you changed something'}).
+            </span>
+          ) : fbStage === m.id ? (
+            <>
+              <span className="muted-sm">Thanks — is it handled now?</span>
+              <button type="button" className="fb-btn" onClick={() => onFollowUp(m, 'resolved')}>
+                Resolved
+              </button>
+              <button type="button" className="fb-btn" onClick={() => onFollowUp(m, 'remains')}>
+                Still remains
+              </button>
+              <button type="button" className="fb-btn" onClick={() => onFollowUp(m, 'changed')}>
+                I changed something
+              </button>
+            </>
+          ) : (
+            <span className="muted-sm">Thanks — noted.</span>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -174,6 +214,10 @@ export default function Assistant() {
   const [error, setError] = useState(null)
   const [proposalCard, setProposalCard] = useState(null) // { raw:{action,args}, validated, formValues, busy }
   const [simulationCard, setSimulationCard] = useState(null) // { validated, result } — never writes
+  const [nudge, setNudge] = useState(null) // one locally computed tip per visit (opt-in)
+  const [nudgeFb, setNudgeFb] = useState(null) // { rating } chosen on the nudge → follow-up stage
+  const [nudgeHidden, setNudgeHidden] = useState(false)
+  const [fbStage, setFbStage] = useState(null) // message id awaiting a follow-up rating
   const [editingMemory, setEditingMemory] = useState(null) // {id, text}
   const abortRef = useRef(null)
   const endRef = useRef(null)
@@ -186,6 +230,23 @@ export default function Assistant() {
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
   }, [messages.length, streamText, proposalCard, pendings.length])
+
+  // One nudge per visit, computed locally from real records — never sent to
+  // the provider, never shown when proactive is off or during quiet hours.
+  useEffect(() => {
+    if (!ai.enabled) return
+    let ins = null
+    try {
+      ins = dueInsight(store.state, {})
+    } catch {
+      ins = null
+    }
+    if (ins) {
+      setNudge(ins)
+      store.replace(recordInsightShown(store.state, ins, {}))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const append = (role, text, kind) => {
     if (retention) store.act(A.appendMessage, conversationId, { role, text, kind })
@@ -332,6 +393,39 @@ export default function Assistant() {
     append('note', 'Understood — the simulation changed nothing.')
   }
 
+  // ---------- feedback ("was this helpful?") --------------------------------
+  // Both paths build the new state locally and commit ONE replace — no queued
+  // act() + replace() race (same pattern as send()).
+  const rateMessage = (m, rating) => {
+    const next = retention
+      ? A.setMessageFeedback(store.state, conversationId, m.id, { rating })
+      : store.state
+    store.replace(recordInsightFeedback(next, { id: `msg:${m.id}`, module: guessModule(m.text), rating }, {}))
+    if (!retention) setEphemeral((msgs) => setMessageFbLocal(msgs, m.id, { rating }))
+    setFbStage(m.id)
+  }
+
+  const followUpMessage = (m, followUp) => {
+    const rating = m.fb?.rating || 'partly'
+    const next = retention
+      ? A.setMessageFeedback(store.state, conversationId, m.id, { rating, followUp })
+      : store.state
+    store.replace(recordInsightFeedback(next, { id: `msg:${m.id}`, module: guessModule(m.text), rating, followUp }, {}))
+    if (!retention) setEphemeral((msgs) => setMessageFbLocal(msgs, m.id, { rating, followUp }))
+    setFbStage(null)
+  }
+
+  const rateNudge = (rating) => {
+    store.replace(recordInsightFeedback(store.state, { id: nudge.id, module: nudge.module, rating }, {}))
+    setNudgeFb({ rating })
+  }
+
+  const followUpNudge = (followUp) => {
+    store.replace(recordInsightFeedback(store.state, { id: nudge.id, module: nudge.module, rating: nudgeFb?.rating || 'partly', followUp }, {}))
+    setNudgeHidden(true)
+    toast('Thanks — that helps me adjust future tips')
+  }
+
   const onConfirm = (p) => {
     const r = confirmPending(store.state, p.id)
     store.replace(r.state)
@@ -352,6 +446,7 @@ export default function Assistant() {
     setConversationId(`chat-${uid()}`)
     setEphemeral([])
     setProposalCard(null)
+    setFbStage(null)
     setError(null)
   }
 
@@ -460,6 +555,41 @@ export default function Assistant() {
 
           <Card className="chat-card">
             <div className="chat-scroll" role="log" aria-live="polite">
+              {nudge && !nudgeHidden && (
+                <div className="proposal-card nudge-card">
+                  <p className="proposal-title row gap-sm"><Heart size={15} /> A gentle note from {ai.assistantName || 'Lumi'}</p>
+                  <p className="confirm-summary">{nudge.title}</p>
+                  <ul className="sim-list">
+                    {(nudge.facts || []).slice(0, 3).map((f, i) => (
+                      <li key={`nf${i}`} className="muted-sm">{f}</li>
+                    ))}
+                    {(nudge.options || []).slice(0, 2).map((o, i) => (
+                      <li key={`no${i}`}>
+                        <span><strong>{o.label}</strong> — {o.pros} Trade-off: {o.cons}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {!nudgeFb ? (
+                    <div className="row gap-sm mt-sm wrap">
+                      <span className="muted-sm">Helpful?</span>
+                      <Btn variant="ghost" size="sm" onClick={() => rateNudge('helpful')}>Yes</Btn>
+                      <Btn variant="ghost" size="sm" onClick={() => rateNudge('partly')}>Somewhat</Btn>
+                      <Btn variant="ghost" size="sm" onClick={() => rateNudge('not_helpful')}>No</Btn>
+                      <Btn variant="ghost" size="sm" onClick={() => setNudgeHidden(true)}>Not now</Btn>
+                      <Btn variant="soft" size="sm" onClick={() => setInput(`Tell me more about: ${nudge.title}`)}>
+                        Ask {ai.assistantName || 'Lumi'}
+                      </Btn>
+                    </div>
+                  ) : (
+                    <div className="row gap-sm mt-sm wrap">
+                      <span className="muted-sm">Thanks — noted. Is it handled?</span>
+                      <Btn variant="ghost" size="sm" onClick={() => followUpNudge('resolved')}>Resolved</Btn>
+                      <Btn variant="ghost" size="sm" onClick={() => followUpNudge('remains')}>Still remains</Btn>
+                      <Btn variant="ghost" size="sm" onClick={() => followUpNudge('changed')}>I changed something</Btn>
+                    </div>
+                  )}
+                </div>
+              )}
               {messages.length === 0 && !sending && (
                 <EmptyState art={<ArtAssistant />} title={`Hi! I'm ${ai.assistantName || 'Lumi'}`} text="A calm helper for your hair care, routines, study and habits. Try one of these, or just type below — I'll always ask before doing anything sensitive.">
                   <div className="chips">
@@ -472,7 +602,7 @@ export default function Assistant() {
                 </EmptyState>
               )}
               {messages.map((m) => (
-                <Message key={m.id} m={m} />
+                <Message key={m.id} m={m} onRate={rateMessage} onFollowUp={followUpMessage} fbStage={fbStage} />
               ))}
               {(sending || streamText) && (
                 <Message m={{ role: 'assistant', text: streamText || '…', ts: new Date().toISOString() }} streaming onStop={stop} />
