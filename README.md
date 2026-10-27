@@ -1,10 +1,34 @@
-# HairCycle Life
+# HairCycle Life 2.0
 
 A personal routine journal — hair care, skincare, study, habits, goals and daily
 planning — with a built-in AI assistant. 100% static (works as a PWA), data stays
 in your browser (localStorage), no account, no backend.
 
 **Live:** https://smooth-tinsel-e2z9.here.now/
+**Last deployed version:** `01M5XZ9MPBMXSTGWMS38WPG347` (verified: bundle served, live Hive completion returned `200`).
+
+**What's in 2.0** (over the original app — every original feature is preserved):
+
+- **Premium pastel UI** — lavender/blush/warm-white design, light + dark, Lucide
+  icons + custom SVG art (no emoji as interface), desktop sidebar / tablet /
+  mobile bottom nav + quick-add, no horizontal scrolling.
+- **Smart Today dashboard** — greeting header, day progress card, chronological
+  schedule with one-tap complete/edit, deadlines, conflict warnings, shortcuts.
+- **Unified calendar** — week/month views merging tasks, study sessions and goal
+  deadlines with module-aware filtering and conflict detection.
+- **Assistant everywhere** — floating button on every module (hidden where it
+  can't help), opens the chat in one tap.
+- **Problem-solving engine** — findings computed from your real records (facts
+  separated from hypotheses) with 2–3 options, each with pros and cons.
+- **What-if simulations** — "what if I move my wash / can my deadlines fit?"
+  projections that never write; apply goes through the normal confirmation rails.
+- **Proactive gentle nudges (opt-in, off by default)** — one local tip at the
+  top of the chat, gated by quiet hours, a daily cap and a cooldown.
+- **"Was this helpful?" feedback** — rate any reply or nudge; preferences are
+  learned by simple counts of your ratings (never model-written), deletable.
+- **Hardened AI safety** — 30-op allowlist, module permissions, minimum-context
+  retrieval, prompt-injection containment, sensitive-action confirmations bound
+  to a state hash, append-only redacted audit log (see below).
 
 ---
 
@@ -15,11 +39,11 @@ in your browser (localStorage), no account, no backend.
 npm install
 
 # run the app with the AI assistant connected (key stays server-side)
-HIVE_API_KEY=your-hive-key node node_modules/vite/bin/vite.js npm run dev
+HIVE_API_KEY=your-hive-key node node_modules/vite/bin/vite.js
 # → http://localhost:5173
 
 # run the app WITHOUT an AI key (assistant runs in offline demo mode)
-node node_modules/vite/bin/vite.js npm run dev
+node node_modules/vite/bin/vite.js
 ```
 
 > If `npm`/`yarn` behave oddly in your environment, call vite directly as shown:
@@ -28,7 +52,7 @@ node node_modules/vite/bin/vite.js npm run dev
 ## Tests
 
 ```bash
-node --test                 # full suite (unit + integration with mocks)
+node --test                 # full suite: 201 tests (200 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.
@@ -90,10 +114,11 @@ deliberately generous. Streaming deltas carry reasoning in `reasoning_content`
 ## How the AI stays safe (architecture)
 
 ```
-message → context builder (only enabled modules, minimal data, ids+dates)
+message → context builder (only enabled modules, minimal data, ids+dates,
+          locally computed insights + your feedback ratings)
         → system prompt (personality + rules + allowlist digest)
         → Hive via /api/hive proxy (key injected server-side)
-        → parse fenced ```json proposal (bare JSON is ignored)
+        → parse fenced ```json block (action OR what-if simulation; bare JSON ignored)
         → validate: 30-op allowlist, field types/enums/dates, real record ids,
           ambiguity checks, module-permission check
         → sensitive ops (deletions, permissions, privacy, memories):
@@ -102,27 +127,77 @@ message → context builder (only enabled modules, minimal data, ids+dates)
         → append-only audit log (redacted summaries, no secrets)
 ```
 
+Simulations (`{"simulate": ...}` blocks) follow the same validation but are
+computed locally and NEVER write; the chat card offers "Apply it", which routes
+back through the ordinary confirmation rails above.
+
 Key files (all under `src/lib/ai/`):
 `config.js` (provider modes) · `provider.js` (Hive adapter: SSE, retries,
 timeout, rate limit) · `mock.js` (offline provider) · `context.js` (minimum
 authorized retrieval) · `prompts.js` (system prompt) · `registry.js` (30
 allowlisted operations) · `schema.js` (argument validation) · `proposal.js`
-(parse/validate/execute) · `orchestrator.js` (the single execution path) ·
+(parse/validate/execute) · `solver.js` (problem-solving findings + what-if
+simulations, pure) · `proactive.js` (nudge gates, feedback, learned
+preferences, pure) · `orchestrator.js` (the single execution path) ·
 `audit.js` (activity log).
 
 UI: `src/components/Assistant.jsx` (chat, proposal forms, confirmations,
-activity, memories) and `src/components/SettingsAi.jsx` (permissions, privacy,
-provider).
+nudge card, feedback, activity, memories), `src/components/SettingsAi.jsx`
+(permissions, privacy, nudges, learned preferences, provider) and
+`src/components/Shell.jsx` (assistant FAB).
 
 Data schema is version 3 (`SCHEMA_VERSION` in `src/lib/model.js`); v1/v2 data
-migrates automatically and keeps all existing records.
+migrates automatically and keeps all existing records. New AI fields
+(`insightFeedback`, `proactive`) are additive — older saved states gain safe
+defaults (nudges off) on load without a version bump.
 
-## Known limitations
+## Backup, restore, leaving
 
-- Single-user, local-first: safeguards protect against AI errors and prompt
-  injection, not a hostile person with your device.
-- Chat replies are generated text — only *actions* are validated against real
-  records. Check the Activity tab for what actually happened.
-- Not medical: no diagnoses, ever.
-- Your message + a short summary of relevant records go to Hive (TheHive.ai)
-  when you use the assistant — review their retention/training policies.
+- **Export**: Settings → Data & privacy → Export — one JSON file with every
+  record, memory, conversation and the audit log. Do this regularly; it is the
+  only copy (your data lives in this browser's localStorage).
+- **Restore**: Settings → Data & privacy → Import — the file replaces current
+  data after a confirmation showing what it contains (a pre-migration backup is
+  offered automatically if an old-format file needs upgrading).
+- **Erase everything**: Settings → Data & privacy → Erase — removes the storage
+  key entirely.
+- Deleting the browser/site data or using a different browser/device = the data
+  is gone unless you exported it. There is no cloud sync and no account — by
+  design.
+
+## Deployment
+
+```bash
+node node_modules/vite/bin/vite.js build          # → dist/ (includes .herenow/proxy.json)
+/root/.agents/skills/here-now/scripts/publish.sh ./dist --slug smooth-tinsel-e2z9 --client opencode
+# verify: the published index.html must reference the new hashed bundle,
+# and a live completion must return 200 (curl example in "AI assistant setup")
+```
+
+## Known limitations (honest list)
+
+- **Single-user, local-first**: safeguards protect against AI errors and prompt
+  injection, not a hostile person with your device. Anyone with the device has
+  the data. No multi-user accounts, no cloud sync, no server-side backup.
+- **Chat replies are generated text** — only *actions* are validated against
+  real records. Occasionally the wording of a reply can still be wrong; the
+  Activity tab shows exactly what was executed.
+- **Not medical, ever**: no diagnoses; reaction notes are your observations.
+  Persistent or worrying symptoms deserve a professional.
+- **Your message + a short summary of relevant records go to Hive
+  (TheHive.ai)** when you use the assistant — review their retention/training
+  policies. The API key never reaches the browser.
+- **What-if coverage is partial**: `wash.move`, `task.move` (needs an estimated
+  duration for exact overlap checks), `habit.reduce` and `study.fitCheck` exist;
+  there is no simulation for moving a study item's due date (no update op for
+  study items yet).
+- **Proactive nudges** appear only in the assistant chat (not on the home
+  screen), at most a few per day, and need the app open — there is no
+  background/scheduled notification for them.
+- **Learned preferences are simple counts** of your ratings (≥2 events per
+  line) — deliberately dumb, not a profile. They can be deleted any time.
+- **Feedback module attribution** uses a keyword guess on the message text and
+  can mislabel unusual wording.
+- **Reminders** only fire while the app is open (in-app or system notification).
+- **The audit log is append-only from the UI and the AI** — but it lives in
+  localStorage like everything else; clearing browser data clears it.
