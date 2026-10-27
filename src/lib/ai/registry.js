@@ -781,10 +781,12 @@ export const OPERATIONS = [
       if (!state.ai.memoryEnabled) return { errors: ['Long-term memory is turned off in Settings — enable it first if you want me to remember things.'] }
       return { values: { text: v.text.trim() }, errors: [], ambiguities: [] }
     },
-    execute: (state, v) => ({
-      state: { ...state, ai: { ...state.ai, memories: [{ id: `mem-${Date.now().toString(36)}`, text: v.text, createdAt: new Date().toISOString(), source: 'assistant' }, ...state.ai.memories] } },
-      result: { text: 'Saved to memory.', ref: null },
-    }),
+    execute: (state, v) => {
+      // Same pure helper the UI uses: proper uid, 200-char clip and the
+      // 50-memory cap — an assistant loop can never grow the list unbounded.
+      const next = A.addMemory(state, v.text, 'assistant')
+      return { state: next, result: { text: 'Saved to memory.', ref: next.ai.memories[0]?.id || null } }
+    },
   },
 ]
 
