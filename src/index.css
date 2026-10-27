@@ -720,6 +720,14 @@ a { color: var(--accent-strong); }
 .proposal-title { font-weight: 700; color: var(--accent-strong); margin-bottom: 8px; }
 .error-list { margin: 0 0 8px 16px; padding: 0; font-size: 0.82rem; color: var(--danger); list-style: disc; }
 .confirm-card { border: 1px solid var(--danger); border-left-width: 4px; background: var(--danger-soft); border-radius: var(--radius-sm); padding: 12px 14px; margin: 10px 0; align-self: stretch; }
+.sim-card { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--card)); }
+.sim-list { list-style: none; margin: 6px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 0.86rem; }
+.sim-list li { display: flex; gap: 6px; align-items: flex-start; }
+.sim-list li::before { content: '·'; color: var(--muted); }
+.sim-list .sim-conflict { color: var(--danger); }
+.sim-list .sim-conflict::before { content: ''; }
+.sim-list .sim-uncertain { font-style: italic; color: var(--muted); }
+.sim-list .sim-uncertain::before { content: '?'; }
 .confirm-title { font-weight: 700; color: var(--danger); }
 .confirm-summary { font-size: 0.9rem; margin-top: 4px; }
 .error-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: var(--radius-sm); padding: 10px 12px; margin: 10px 0; font-size: 0.85rem; flex-wrap: wrap; }

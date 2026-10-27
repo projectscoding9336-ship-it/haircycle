@@ -41,7 +41,7 @@ export function makeAuditEvent(fields) {
     requestId: fields.requestId || null,
     module: fields.module || null,
     actionId: fields.actionId || null,
-    category: fields.category, // request | proposal | confirmation | execution | provider | memory | policy
+    category: fields.category, // request | proposal | simulation | confirmation | execution | provider | memory | policy
     targetRef: fields.targetRef || null,
     requested: redact(fields.requested) || null,
     confirmation: fields.confirmation || null, // 'required' | 'granted' | 'denied' | 'not_required' | 'expired' | 'stale'

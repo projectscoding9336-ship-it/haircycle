@@ -7,7 +7,7 @@ import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, IconBtn, Select, Tabs, TextInput, useUI } from './ui.jsx'
 import { ArtAssistant } from './Art.jsx'
-import { AlertTriangle, Download, FileText, Icon, Lock, Plus, Shield, Sparkles, Square, Trash2, X } from './icons.jsx'
+import { AlertTriangle, Download, FileText, Icon, Lock, Plus, Shield, Sparkles, Square, Trash2, Wand2, X } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import * as A from '../lib/actions.js'
 import { uid } from '../lib/id.js'
@@ -29,6 +29,8 @@ const SUGGESTIONS = [
   'Plan a revision session for tomorrow',
   'Create a daily reading habit',
   'How are my habits doing?',
+  'What if I move my wash two days later?',
+  'Can my deadlines fit in the next 3 days?',
 ]
 
 const MODULE_SHORT = {
@@ -171,6 +173,7 @@ export default function Assistant() {
   const [streamText, setStreamText] = useState('')
   const [error, setError] = useState(null)
   const [proposalCard, setProposalCard] = useState(null) // { raw:{action,args}, validated, formValues, busy }
+  const [simulationCard, setSimulationCard] = useState(null) // { validated, result } — never writes
   const [editingMemory, setEditingMemory] = useState(null) // {id, text}
   const abortRef = useRef(null)
   const endRef = useRef(null)
@@ -194,6 +197,7 @@ export default function Assistant() {
     if (!text || sending) return
     setError(null)
     setProposalCard(null)
+    setSimulationCard(null)
     // Build the state WITH the user's message locally, then commit it in one
     // replace — this guarantees the later replace(stateAfter) can never wipe
     // the user's message (queued act() + later replace() would race).
@@ -229,6 +233,17 @@ export default function Assistant() {
         if (res.parseWarning) append('note', res.parseWarning)
         if (res.executed) append('note', `Done — ${res.executed.text}`)
         if (res.pending) append('note', 'I\'ve prepared that action — it needs your confirmation below.')
+        if (res.simulation) {
+          if (res.simulation.result) {
+            setSimulationCard(res.simulation)
+            append('note', 'Here\'s the simulation — nothing has changed yet. Apply it only if it looks right.')
+          } else {
+            res.simulation.validated.errors.forEach((e) => append('note', `Needs fixing: ${e}`))
+            if (res.simulation.validated.missing.length) {
+              append('note', `I still need: ${res.simulation.validated.missing.map((m) => m.label).join(', ')}.`)
+            }
+          }
+        }
         if (res.proposal && !res.proposal.valid) {
           if (res.proposal.errors.length) {
             res.proposal.errors.forEach((e) => append('note', `Needs fixing: ${e}`))
@@ -283,6 +298,38 @@ export default function Assistant() {
     if (proposalCard) store.replace(cancelProposal(store.state, proposalCard.validated))
     setProposalCard(null)
     append('note', 'Okay — I won\'t do that. Nothing was changed.')
+  }
+
+  // Applies the action behind a what-if simulation — through the SAME
+  // validation + execution pipeline as any other action (re-checked here).
+  const applySimulation = () => {
+    if (!simulationCard?.result?.mappedAction) return
+    const vp = validateProposal(simulationCard.result.mappedAction, store.state, { moduleAccess: store.state.ai.moduleAccess || {} })
+    if (!vp.valid) {
+      vp.errors.forEach((e) => append('note', `Couldn't apply it: ${e}`))
+      setSimulationCard(null)
+      return
+    }
+    if (vp.sensitivity === 'sensitive') {
+      const { state: s2 } = createPendingFromProposal(store.state, vp)
+      store.replace(s2)
+      append('note', 'Prepared — please confirm below.')
+    } else {
+      const r = executeValidated(store.state, vp)
+      store.replace(r.state)
+      if (r.ok) {
+        append('note', `Done — ${r.executed.text}`)
+        toast('Done')
+      } else {
+        append('note', `Action failed: ${r.error}`)
+      }
+    }
+    setSimulationCard(null)
+  }
+
+  const discardSimulation = () => {
+    setSimulationCard(null)
+    append('note', 'Understood — the simulation changed nothing.')
   }
 
   const onConfirm = (p) => {
@@ -478,6 +525,42 @@ export default function Assistant() {
                   </div>
                 </div>
               ))}
+
+              {simulationCard?.result && (
+                <div className="proposal-card sim-card">
+                  <p className="proposal-title row gap-sm"><Wand2 size={15} /> What-if — a simulation. Nothing has changed yet.</p>
+                  <p className="confirm-summary">{simulationCard.result.summary}</p>
+                  <ul className="sim-list">
+                    {simulationCard.result.changes.map((c, i) => (
+                      <li key={`c${i}`}><strong>{c}</strong></li>
+                    ))}
+                    {simulationCard.result.consequences.map((c, i) => (
+                      <li key={`n${i}`} className="muted-sm">{c}</li>
+                    ))}
+                    {simulationCard.result.conflicts.map((c, i) => (
+                      <li key={`f${i}`} className="sim-conflict"><AlertTriangle size={13} /> {c}</li>
+                    ))}
+                    {simulationCard.result.uncertainty.map((c, i) => (
+                      <li key={`u${i}`} className="sim-uncertain">{c}</li>
+                    ))}
+                  </ul>
+                  {simulationCard.result.estimate?.verdict && (
+                    <p className="muted-sm">
+                      Fit check: {simulationCard.result.estimate.verdict === 'fits' ? 'fits your recorded pattern' : simulationCard.result.estimate.verdict === 'tight' ? 'tight, with little margin' : simulationCard.result.estimate.verdict === 'does_not_fit' ? 'does not fit your recorded pattern — something needs to give' : 'cannot be estimated yet from your records'}
+                    </p>
+                  )}
+                  <div className="row gap-sm mt-sm">
+                    {simulationCard.result.mappedAction && (
+                      <Btn variant="primary" size="sm" onClick={applySimulation}>
+                        Apply it
+                      </Btn>
+                    )}
+                    <Btn variant="ghost" size="sm" onClick={discardSimulation}>
+                      Not now
+                    </Btn>
+                  </div>
+                </div>
+              )}
 
               {error && (
                 <div className="error-banner">

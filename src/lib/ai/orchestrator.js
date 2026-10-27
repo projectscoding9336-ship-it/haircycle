@@ -7,6 +7,7 @@
 import { buildContext, guessModule } from './context.js'
 import { buildSystemPrompt } from './prompts.js'
 import { executeProposal, extractProposal, stateHashFor, validateProposal, isSensitive } from './proposal.js'
+import { runSimulation, validateSimulation } from './solver.js'
 import { getOperation } from './registry.js'
 import { appendAudit, makeAuditEvent } from './audit.js'
 import { ProviderError, SAFE_MESSAGES, streamChatWithRetry, localRateLimitOk, noteRequest } from './provider.js'
@@ -56,6 +57,7 @@ export async function runTurn({
     reply: '',
     parseWarning: null,
     proposal: null,
+    simulation: null,
     executed: null,
     pending: null,
     usage: null,
@@ -139,9 +141,35 @@ export async function runTurn({
   s = recordUsage(s, providerResult.usage)
 
   // ---- proposal pipeline ---------------------------------------------------
-  const { reply, proposal: rawProposal, parseWarning } = extractProposal(providerResult.text || '')
+  const { reply, proposal: rawProposal, simulation: rawSimulation, parseWarning } = extractProposal(providerResult.text || '')
   out.reply = reply
   out.parseWarning = parseWarning
+
+  // ---- what-if simulation ---------------------------------------------------
+  // A simulation is ONLY a projection: it is validated against live state and
+  // computed locally; records are untouched. Only the audit entry is added.
+  if (rawSimulation && !rawProposal) {
+    const sim = validateSimulation(rawSimulation, s, { moduleAccess: s.ai.moduleAccess || {}, today: context.meta.today })
+    const accessDenied = !!sim.module && s.ai.moduleAccess?.[sim.module] === false
+    s = appendAudit(
+      s,
+      makeAuditEvent({
+        category: 'simulation',
+        module: sim.module || guessModule(userText),
+        requested: { kind: rawSimulation.simulate, args: rawSimulation.args },
+        authorization: accessDenied ? 'denied' : 'allowed',
+        validation: sim.valid ? 'passed' : sim.missing.length ? 'missing_fields' : 'failed',
+        execution: 'skipped', // simulations never execute
+        provider: cfg.mode,
+        model: cfg.model,
+        summary: sim.valid ? `Simulated: ${sim.label}` : (sim.errors[0] || 'simulation rejected'),
+      }),
+    )
+    out.simulation = sim.valid ? { validated: sim, result: runSimulation(sim, s, context.meta.today) } : { validated: sim, result: null }
+    out.ok = true // the turn succeeded; validity of the simulation is in out.simulation.validated
+    out.stateAfter = s
+    return out
+  }
 
   if (rawProposal) {
     const opMeta = getOperation(rawProposal.action)

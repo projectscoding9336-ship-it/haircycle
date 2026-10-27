@@ -6,6 +6,7 @@
 // - Notes are truncated; secrets and irrelevant identifiers are never included.
 import { addDays, todayISO, formatDate } from '../dates.js'
 import { AI_MODULES } from '../model.js'
+import { localInsights } from './solver.js'
 import { occurrencesInRange } from '../recurrence.js'
 import {
   averageGap, habitStreak, lastWash, routineProgressOn, sortedWashes,
@@ -164,6 +165,21 @@ export function buildContext(state, { moduleAccess = {} } = {}) {
 
   if (state.ai?.memoryEnabled && (state.ai.memories || []).length) {
     ctx.memories = state.ai.memories.slice(0, 15).map((m) => ({ id: m.id, text: clip(m.text, 200) }))
+  }
+
+  // Locally computed problem-solving findings (facts from real records, each
+  // with hypotheses clearly separated). Best-effort: never blocks a request.
+  try {
+    const insights = localInsights(state, { moduleAccess, today, max: 4 })
+    if (insights.length) {
+      ctx.insights = insights.map((f) => ({
+        id: f.id, module: f.module, severity: f.severity, title: f.title,
+        facts: f.facts, hypotheses: f.hypotheses,
+        options: (f.options || []).map((o) => ({ label: o.label, pros: o.pros, cons: o.cons })),
+      }))
+    }
+  } catch {
+    /* insights are best-effort */
   }
 
   // Hard size guard: keep the context bounded.

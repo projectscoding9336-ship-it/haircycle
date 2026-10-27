@@ -6,21 +6,24 @@ import { getOperation, SENSITIVITY } from './registry.js'
 import { validateArgs } from './schema.js'
 
 export function extractProposal(text) {
-  if (!text || typeof text !== 'string') return { reply: text || '', proposal: null, parseWarning: null }
+  if (!text || typeof text !== 'string') return { reply: text || '', proposal: null, simulation: null, parseWarning: null }
   const blocks = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)]
-  if (!blocks.length) return { reply: text.trim(), proposal: null, parseWarning: null }
+  if (!blocks.length) return { reply: text.trim(), proposal: null, simulation: null, parseWarning: null }
   const candidate = blocks[blocks.length - 1][1].trim()
   const reply = text.replace(blocks[blocks.length - 1][0], '').trim()
   let parsed
   try {
     parsed = JSON.parse(candidate)
   } catch {
-    return { reply, proposal: null, parseWarning: 'The assistant included a block I couldn\'t parse — no action was taken.' }
+    return { reply, proposal: null, simulation: null, parseWarning: 'The assistant included a block I couldn\'t parse — no action was taken.' }
   }
-  if (!parsed || typeof parsed !== 'object' || typeof parsed.action !== 'string') {
-    return { reply, proposal: null, parseWarning: null }
+  if (!parsed || typeof parsed !== 'object') return { reply, proposal: null, simulation: null, parseWarning: null }
+  if (typeof parsed.simulate === 'string') {
+    // What-if request: the app runs it locally; simulations never write.
+    return { reply, proposal: null, simulation: { simulate: parsed.simulate, args: parsed.args || {} }, parseWarning: null }
   }
-  return { reply, proposal: parsed, parseWarning: null }
+  if (typeof parsed.action !== 'string') return { reply, proposal: null, simulation: null, parseWarning: null }
+  return { reply, proposal: parsed, simulation: null, parseWarning: null }
 }
 
 export const uuid = () => `p-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`
