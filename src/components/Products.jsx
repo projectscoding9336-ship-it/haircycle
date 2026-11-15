@@ -73,7 +73,7 @@ export default function Products({ presetCategory = '' }) {
         <p className="muted-sm">
           {store.state.products.length} product(s) stored. Adding one never means it's right for you — you decide.
         </p>
-        <Btn variant="primary" size="sm" onClick={() => openModal('product')}>＋ Add product</Btn>
+        <Btn variant="primary" size="sm" onClick={() => openModal('product', { defaultCategory: cat || undefined })}>＋ Add product</Btn>
       </div>
 
       <div className="filter-row">
@@ -102,8 +102,10 @@ export default function Products({ presetCategory = '' }) {
       </div>
 
       {list.length === 0 ? (
-        <EmptyState icon={FlaskConical} title="No products found" text={store.state.products.length ? 'Try clearing the filters.' : 'Record the products you actually use — shampoo, conditioner, skincare, anything.'}>
-          {!store.state.products.length && <Btn variant="primary" onClick={() => openModal('product')}>Add your first product</Btn>}
+        <EmptyState icon={FlaskConical} title="No products found" text={store.state.products.length ? 'Try clearing the filters — or add a product in this category.' : 'Record the products you actually use — shampoo, conditioner, skincare, anything.'}>
+          <Btn variant="primary" onClick={() => openModal('product', { defaultCategory: cat || undefined })}>
+            {store.state.products.length ? 'Add a product' : 'Add your first product'}
+          </Btn>
         </EmptyState>
       ) : (
         <ul className="list">

@@ -7,7 +7,7 @@ import { Btn, Field, Select, TextArea, TextInput, useUI } from '../ui.jsx'
 import { act } from '../../lib/act-helper.js'
 import { PRODUCT_CATEGORIES, PRODUCT_STATUS } from '../../lib/model.js'
 
-export default function ProductForm({ product }) {
+export default function ProductForm({ product, defaultCategory }) {
   const store = useStore()
   const { closeModal } = useApp()
   const { toast, confirm } = useUI()
@@ -15,7 +15,7 @@ export default function ProductForm({ product }) {
     id: product?.id,
     name: product?.name || '',
     brand: product?.brand || '',
-    category: product?.category || 'shampoo',
+    category: product?.category || defaultCategory || 'shampoo',
     customCategory: product?.customCategory || '',
     ingredients: product?.ingredients || '',
     purpose: product?.purpose || '',
