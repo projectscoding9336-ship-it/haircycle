@@ -1,6 +1,7 @@
 /* HairCycle Life service worker — offers offline support and faster loads.
    Strategy: network-first for page navigations (with cached fallback),
-   cache-first for same-origin static assets (fonts, CSS, JS, icons). */
+   stale-while-revalidate for same-origin static assets (fonts, CSS, JS,
+   icons): answer from cache immediately, refresh the cache in background. */
 const CACHE = 'haircycle-life-v3'
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png']
 
@@ -41,16 +42,28 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached
-      return fetch(request).then((res) => {
+  // Stale-while-revalidate: serve the cached copy immediately (fast, works
+  // offline) and revalidate in the background so assets never stay stale
+  // until the next cache bump. No cache? Fall through to the network.
+  event.respondWith((async () => {
+    const cached = await caches.match(request)
+    const network = fetch(request)
+      .then((res) => {
         if (res.ok) {
           const copy = res.clone()
           caches.open(CACHE).then((cache) => cache.put(request, copy))
         }
         return res
       })
-    }),
-  )
+      .catch(() => null)
+    if (cached) {
+      // Keep the fetch event alive until the background refresh settles.
+      event.waitUntil(network)
+      return cached
+    }
+    const res = await network
+    if (res) return res
+    // Offline and not cached: surface a normal network error.
+    throw new TypeError(`Offline and not cached: ${request.url}`)
+  })())
 })
