@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
-import { Badge, Btn, Card, Chip, Modal, Segmented } from './ui.jsx'
+import { Badge, Btn, Card, Chip, EmptyState, Modal, Segmented } from './ui.jsx'
 import { act } from '../lib/act-helper.js'
 import { dayBadges, EVENT_TYPES, eventConflicts, eventsForDay, moduleOn } from '../lib/events.js'
 import { addDays, compareISO, formatDate, formatTime, monthMatrix, relDays, todayISO, weekDays } from '../lib/dates.js'
@@ -196,7 +196,13 @@ function DayPanel({ iso, onClose }) {
         </section>
       )}
 
-      {events.length === 0 && <p className="muted-sm">Nothing on this date.</p>}
+      {events.length === 0 && (
+        <EmptyState
+          icon={ListChecks}
+          title="Nothing on this date"
+          text="A clear day — add a task, wash, study session or journal entry with the buttons below."
+        />
+      )}
 
       <div className="row gap wrap mt-sm">
         <Btn variant="soft" size="sm" onClick={() => openModal('task', { occurrenceDate: iso })}><Plus size={15} /> Task</Btn>
