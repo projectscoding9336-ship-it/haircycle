@@ -444,8 +444,9 @@ a { color: var(--accent-strong); }
 .install-hint { background: var(--accent-softer); border-radius: var(--radius-sm); padding: 10px; }
 
 /* ---------------- home widgets ---------------- */
-.widget-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-@media (min-width: 760px) { .widget-grid { grid-template-columns: 1fr 1fr; } }
+.widget-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.widget-grid > * { min-width: 0; }
+@media (min-width: 760px) { .widget-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .greeting-widget { grid-column: 1 / -1; background: linear-gradient(150deg, var(--accent-soft), var(--card) 70%); }
 .progress-widget { grid-column: 1 / -1; }
 @media (min-width: 760px) { .progress-widget { grid-column: auto; } }
@@ -481,6 +482,7 @@ a { color: var(--accent-strong); }
 
 .schedule-row {
   display: flex; align-items: center; gap: 10px;
+  min-width: 0;
   padding: 8px 10px; background: var(--card-soft); border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
