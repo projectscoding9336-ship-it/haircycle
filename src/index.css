@@ -21,6 +21,7 @@
   --sage: #8fb08c;
   --sky: #7fa3c9;
   --gold: #c9a45c;
+  --plum: #8b79c4;
   --danger: #c96a7a;
   --danger-soft: #fdf2f4;
   --shadow: 0 6px 24px rgba(87, 73, 127, 0.09);
@@ -53,6 +54,7 @@
   --sage: #a3c4a0;
   --sky: #9dbbdd;
   --gold: #dcc08a;
+  --plum: #a793d6;
   --danger: #e08a99;
   --danger-soft: #3a2429;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
@@ -572,7 +574,7 @@ a { color: var(--accent-strong); }
 .mb.habit.full { color: var(--sage); }
 .mb.routine { color: var(--muted); }
 .mb.routine.full { color: var(--sage); }
-.mb.goal { color: var(--gold); }
+.mb.goal { color: var(--plum); }
 .cal-cell.is-today .mb { color: #fff; }
 .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.7rem; color: var(--muted); }
 .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
