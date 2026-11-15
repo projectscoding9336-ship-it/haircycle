@@ -81,7 +81,19 @@ export function importJSON(text) {
   try {
     const obj = JSON.parse(text)
     const raw = obj && obj.data ? obj.data : obj
-    if (!raw || typeof raw !== 'object') throw new Error('shape')
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('shape')
+    // Only accept things that look like a HairCycle Life state: a schema
+    // version, settings, or one of the record arrays. Random JSON objects
+    // must never reach the replace-confirmation dialog.
+    const recognizable =
+      raw.version !== undefined ||
+      raw.settings !== undefined ||
+      Array.isArray(raw.washes) ||
+      Array.isArray(raw.products) ||
+      Array.isArray(raw.routines) ||
+      Array.isArray(raw.routineItems) ||
+      Array.isArray(raw.tasks)
+    if (!recognizable) throw new Error('shape')
     const res = migrate(raw)
     return { ok: true, state: res.state, migrated: res.migrated }
   } catch {
