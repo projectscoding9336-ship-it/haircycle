@@ -615,6 +615,13 @@ a { color: var(--accent-strong); }
 
 .day-section { margin-bottom: 14px; }
 .day-sec-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 6px; }
+/* Section headings follow their badge's tone so sections read apart at a glance */
+.day-sec-title.t-wash { color: var(--accent-strong); }
+.day-sec-title.t-task { color: var(--gold); }
+.day-sec-title.t-study { color: var(--sky); }
+.day-sec-title.t-habit { color: var(--rose); }
+.day-sec-title.t-routine { color: var(--muted); }
+.day-sec-title.t-goal { color: var(--plum); }
 .day-row { display: flex; align-items: center; gap: 9px; padding: 6px 2px; border-bottom: 1px dashed var(--line); }
 .day-row:last-child { border-bottom: none; }
 .day-row-main { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 1px; }

@@ -62,7 +62,7 @@ function DayPanel({ iso, onClose }) {
 
       {(washes.length > 0 || planned) && (
         <section className="day-section">
-          <h3 className="day-sec-title"><Droplets size={15} /> Hair washes</h3>
+          <h3 className="day-sec-title t-wash"><Droplets size={15} /> Hair washes</h3>
           {washes.map((e) => (
             <button key={e.id} type="button" className="row-link" onClick={() => openModal('wash', { wash: e.ref })}>
               <span><Droplets size={14} style={{ verticalAlign: '-2px' }} /> {e.time ? `${formatTime(e.time)} · ` : ''}{e.ref.scalpType !== 'Not sure' ? `${e.ref.scalpType} scalp` : 'Wash record'}</span>
@@ -75,7 +75,7 @@ function DayPanel({ iso, onClose }) {
 
       {tasks.length > 0 && (
         <section className="day-section">
-          <h3 className="day-sec-title"><CheckSquare size={15} /> Tasks & appointments</h3>
+          <h3 className="day-sec-title t-task"><CheckSquare size={15} /> Tasks & appointments</h3>
           {tasks.map((e) => (
             <div key={e.id} className={`day-row ${e.done ? 'done' : ''}`}>
               <button
@@ -104,7 +104,7 @@ function DayPanel({ iso, onClose }) {
 
       {(study.length > 0 || sessions.length > 0) && (
         <section className="day-section">
-          <h3 className="day-sec-title"><BookOpen size={15} /> Study</h3>
+          <h3 className="day-sec-title t-study"><BookOpen size={15} /> Study</h3>
           {study.map((e) => (
             <div key={e.id} className={`day-row ${e.done ? 'done' : ''}`}>
               <button
@@ -138,7 +138,7 @@ function DayPanel({ iso, onClose }) {
 
       {habits.length > 0 && (
         <section className="day-section">
-          <h3 className="day-sec-title"><Repeat size={15} /> Habits</h3>
+          <h3 className="day-sec-title t-habit"><Repeat size={15} /> Habits</h3>
           {habits.map((e) => {
             const done = habitDoneOn(e.ref, iso)
             const target = habitTarget(e.ref)
@@ -169,7 +169,7 @@ function DayPanel({ iso, onClose }) {
 
       {routines.length > 0 && (
         <section className="day-section">
-          <h3 className="day-sec-title"><ListChecks size={15} /> Routines</h3>
+          <h3 className="day-sec-title t-routine"><ListChecks size={15} /> Routines</h3>
           {routines.map((e) => (
             <button
               key={e.id}
@@ -186,7 +186,7 @@ function DayPanel({ iso, onClose }) {
 
       {goals.length > 0 && (
         <section className="day-section">
-          <h3 className="day-sec-title"><Target size={15} /> Goal deadlines</h3>
+          <h3 className="day-sec-title t-goal"><Target size={15} /> Goal deadlines</h3>
           {goals.map((e) => (
             <button key={e.id} type="button" className="row-link" onClick={() => go('goals')}>
               <span><Target size={14} style={{ verticalAlign: '-2px' }} /> {e.title}</span>
