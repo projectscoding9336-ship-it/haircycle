@@ -76,6 +76,8 @@ export default function App() {
       const t = store.state.settings.theme
       const dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
       document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      // theme-color must follow the IN-APP theme, not the OS preference
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#17151f' : '#faf6ef')
     }
     apply()
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
