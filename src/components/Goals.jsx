@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, EmptyState, Field, Menu, MenuItem, Modal, Progress, Tabs, TextArea, TextInput, useUI } from './ui.jsx'
-import { Target } from './icons.jsx'
+import { Target, X } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import { addDays, compareISO, formatDate, relDays, todayISO } from '../lib/dates.js'
 import { averageGap, formatMinutes, habitDoneOn, lastWash, monthlySummary, productUsage, studyMinutes, weeklyActivity } from '../lib/stats.js'
@@ -127,10 +127,20 @@ function GoalCard({ goal, onProgress }) {
                   <button
                     type="button"
                     className="btn-icon"
-                    onClick={() => act(store, 'deleteGoalUpdate', goal.id, u.id)}
                     aria-label="Delete update"
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: 'Delete this progress entry?',
+                        body: 'It will be removed from the history.',
+                        confirmLabel: 'Delete',
+                        danger: true,
+                      })
+                      if (!ok) return
+                      act(store, 'deleteGoalUpdate', goal.id, u.id)
+                      toast('Entry deleted')
+                    }}
                   >
-                    ✕
+                    <X size={15} />
                   </button>
                 </li>
               ))}

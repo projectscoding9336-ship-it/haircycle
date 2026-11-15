@@ -22,6 +22,7 @@ import JournalForm from './components/forms/JournalForm.jsx'
 import HabitsQuick from './components/forms/HabitsQuick.jsx'
 import Timer from './components/Timer.jsx'
 import { dueReminders, markNotified, notifiedToday } from './lib/reminders.js'
+import { storageAvailable } from './lib/persist.js'
 
 const PAGES = {
   home: Home,
@@ -87,6 +88,16 @@ export default function App() {
   useEffect(() => {
     if (store.saveIssue) toast(store.saveIssue, { tone: 'error', duration: 7000 })
   }, [store.saveIssue, toast])
+
+  // ---- localStorage blocked (private mode / blocked storage)? Warn once. ----
+  useEffect(() => {
+    if (!storageAvailable()) {
+      toast(
+        'This browser is blocking local storage (private mode?), so changes may not survive a refresh. Export a backup from Settings before you close the tab.',
+        { tone: 'error', duration: 9000 },
+      )
+    }
+  }, [toast])
 
   // ---- in-app reminders (foreground only — see Settings for limits) ----
   const stateRef = useRef(store.state)

@@ -5,14 +5,14 @@ import { addDays, compareISO } from './dates.js'
 import { occurrencesInRange } from './recurrence.js'
 import { habitDoneOn, habitScheduledOn, routineAppliesOn, routineProgressOn } from './stats.js'
 
-// Event types + how they present in the UI (icons are mapped in components).
+// Event types. Icons are mapped in components (TYPE_ICONS in CalendarPage).
 export const EVENT_TYPES = [
-  { id: 'wash', label: 'Hair washes', symbol: '💧' },
-  { id: 'task', label: 'Tasks & appointments', symbol: '◻' },
-  { id: 'study', label: 'Study', symbol: '📖' },
-  { id: 'habit', label: 'Habits', symbol: '🔁' },
-  { id: 'routine', label: 'Routines', symbol: '✓' },
-  { id: 'goal', label: 'Goal deadlines', symbol: '◆' },
+  { id: 'wash', label: 'Hair washes' },
+  { id: 'task', label: 'Tasks & appointments' },
+  { id: 'study', label: 'Study' },
+  { id: 'habit', label: 'Habits' },
+  { id: 'routine', label: 'Routines' },
+  { id: 'goal', label: 'Goal deadlines' },
 ]
 
 // A module is enabled unless explicitly turned off (missing key = enabled).

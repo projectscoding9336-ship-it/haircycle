@@ -21,7 +21,7 @@ export function dueReminders(state, now = new Date()) {
     if (!hasWash) {
       out.push({
         id: `wash:${next}`,
-        title: next === today ? 'Wash planned for today 💧' : `A wash was planned for ${next} — still want to log it?`,
+        title: next === today ? 'Wash planned for today' : `A wash was planned for ${next} — still want to log it?`,
       })
     }
   }
@@ -60,7 +60,7 @@ export function dueReminders(state, now = new Date()) {
   if (r.sunscreen && r.sunscreenTime && r.sunscreenTime <= nowHM) {
     const skinAm = state.routines.find((x) => x.category === 'skin-am')
     const done = skinAm && skinAm.steps.some((s) => /sunscreen/i.test(s.title) && s.done?.[today])
-    if (skinAm && !done) out.push({ id: `sunscreen:${today}`, title: 'Sunscreen reminder 🌤️' })
+    if (skinAm && !done) out.push({ id: `sunscreen:${today}`, title: 'Sunscreen reminder' })
   }
 
   return out.slice(0, 5)

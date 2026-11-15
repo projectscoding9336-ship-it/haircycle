@@ -49,6 +49,9 @@ export function loadState() {
       } catch {
         /* backup is best-effort */
       }
+      // Persist the migrated shape right away: without this, a v1/v2 store
+      // would re-migrate on every load and never be saved until first edit.
+      writeRaw(JSON.stringify(res.state))
     }
     return res.state
   } catch {

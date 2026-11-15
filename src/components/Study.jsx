@@ -5,7 +5,7 @@ import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, Menu, MenuItem, Modal, Segmented, Stepper, Tabs, TextArea, TextInput, useUI } from './ui.jsx'
 import { ArtStudy } from './Art.jsx'
-import { AlertTriangle, Layers, Plus, Repeat } from './icons.jsx'
+import { AlertTriangle, Layers, Plus, Repeat, X } from './icons.jsx'
 import Timer from './Timer.jsx'
 import { act } from '../lib/act-helper.js'
 import { HABIT_COLORS, PRIORITIES, STUDY_TYPES } from '../lib/model.js'
@@ -81,7 +81,24 @@ function ItemRow({ item, subject }) {
                 <CheckRow checked={s.done} onChange={() => act(store, 'toggleSubtask', item.id, s.id)} className="compact">
                   <span className={s.done ? 'strike' : ''}>{s.title}</span>
                 </CheckRow>
-                <button type="button" className="btn-icon" onClick={() => act(store, 'deleteSubtask', item.id, s.id)} aria-label="Delete subtask">✕</button>
+                <button
+                  type="button"
+                  className="btn-icon"
+                  aria-label={`Delete subtask ${s.title}`}
+                  onClick={async () => {
+                    const ok = await confirm({
+                      title: `Delete subtask “${s.title}”?`,
+                      body: 'The parent task and its other subtasks stay.',
+                      confirmLabel: 'Delete',
+                      danger: true,
+                    })
+                    if (!ok) return
+                    act(store, 'deleteSubtask', item.id, s.id)
+                    toast('Subtask deleted')
+                  }}
+                >
+                  <X size={15} />
+                </button>
               </div>
             ))}
             <div className="row gap-sm">
