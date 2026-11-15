@@ -1,7 +1,7 @@
 /* HairCycle Life service worker — offers offline support and faster loads.
    Strategy: network-first for page navigations (with cached fallback),
    cache-first for same-origin static assets (fonts, CSS, JS, icons). */
-const CACHE = 'haircycle-life-v2'
+const CACHE = 'haircycle-life-v3'
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
