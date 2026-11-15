@@ -18,6 +18,7 @@ import ProductForm from './components/forms/ProductForm.jsx'
 import HabitForm from './components/forms/HabitForm.jsx'
 import StudyItemForm from './components/forms/StudyItemForm.jsx'
 import GoalForm from './components/forms/GoalForm.jsx'
+import SessionForm from './components/forms/SessionForm.jsx'
 import JournalForm from './components/forms/JournalForm.jsx'
 import HabitsQuick from './components/forms/HabitsQuick.jsx'
 import Timer from './components/Timer.jsx'
@@ -165,6 +166,12 @@ export default function App() {
         return (
           <M title={props.item ? 'Edit study item' : 'Add study item'} onClose={closeModal}>
             <StudyItemForm {...props} />
+          </M>
+        )
+      case 'session':
+        return (
+          <M title="Edit session" onClose={closeModal}>
+            <SessionForm {...props} />
           </M>
         )
       case 'goal':

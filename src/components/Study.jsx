@@ -316,6 +316,7 @@ function TimerTab() {
 function HistoryTab() {
   const store = useStore()
   const { confirm, toast } = useUI()
+  const { openModal } = useApp()
   const today = todayISO()
   const sessions = store.state.study.sessions
   const subjects = store.state.study.subjects
@@ -372,7 +373,12 @@ function HistoryTab() {
           <ul className="list">
             {sessions.slice(0, 50).map((s) => (
               <li key={s.id} className="list-row">
-                <div className="list-main as-div">
+                <button
+                  type="button"
+                  className="list-main"
+                  onClick={() => openModal('session', { session: s })}
+                  aria-label={`Edit session ${formatDate(s.date, 'short')}`}
+                >
                   <span className="record-head">
                     <strong>{formatDate(s.date, 'short')}</strong>
                     {s.start && <span className="muted-sm">{formatTime(s.start)}</span>}
@@ -380,8 +386,8 @@ function HistoryTab() {
                     <span className="muted-sm">{subjName(s.subjectId)}</span>
                   </span>
                   {s.note && <span className="muted-sm ellipsis">{s.note}</span>}
-                </div>
-                <button type="button" className="btn-icon" onClick={() => remove(s)} aria-label="Delete session">✕</button>
+                </button>
+                <button type="button" className="btn-icon" onClick={() => remove(s)} aria-label="Delete session"><X size={15} /></button>
               </li>
             ))}
           </ul>

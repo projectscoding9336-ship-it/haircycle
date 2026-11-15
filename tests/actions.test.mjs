@@ -159,6 +159,21 @@ test('deleting a subject scrubs item and session references', () => {
   assert.equal(s.study.sessions[0].subjectId, '')
 })
 
+test('updateSession edits a session in place without touching the rest', () => {
+  let s = fresh()
+  s = A.addSession(s, { id: 'sess1', date: '2026-03-10', minutes: 30, note: 'Ch4' })
+  s = A.addSession(s, { id: 'sess2', date: '2026-03-11', minutes: 15, note: '' })
+  s = A.updateSession(s, { id: 'sess1', date: '2026-03-12', minutes: 45, note: 'Ch5' })
+  assert.equal(s.study.sessions.length, 2)
+  const edited = s.study.sessions.find((x) => x.id === 'sess1')
+  assert.equal(edited.date, '2026-03-12')
+  assert.equal(edited.minutes, 45)
+  assert.equal(edited.note, 'Ch5')
+  const other = s.study.sessions.find((x) => x.id === 'sess2')
+  assert.equal(other.date, '2026-03-11') // untouched
+  assert.equal(other.minutes, 15)
+})
+
 test('suggestions can be dismissed and restored', () => {
   let s = fresh()
   s = A.dismissSuggestion(s, 'itch-persistent')

@@ -362,6 +362,14 @@ export const deleteSession = (state, id) => ({
   study: { ...state.study, sessions: state.study.sessions.filter((s) => s.id !== id) },
 })
 
+export const updateSession = (state, session) => ({
+  ...state,
+  study: {
+    ...state.study,
+    sessions: state.study.sessions.map((s) => (s.id === session.id ? { ...s, ...session } : s)),
+  },
+})
+
 // ---------------------------------------------------------------- goals
 export const addGoal = (state, goal) => ({
   ...state,
