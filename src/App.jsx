@@ -24,6 +24,7 @@ import HabitsQuick from './components/forms/HabitsQuick.jsx'
 import Timer from './components/Timer.jsx'
 import { dueReminders, markNotified, notifiedToday } from './lib/reminders.js'
 import { storageAvailable } from './lib/persist.js'
+import { appearanceAttrs, applyAppearance } from './lib/appearance.js'
 
 const PAGES = {
   home: Home,
@@ -37,15 +38,23 @@ const PAGES = {
   settings: Settings,
 }
 
-function parseHash() {
-  const m = (window.location.hash || '').match(/^#\/([a-z-]+)/)
-  return m ? m[1] : 'home'
+// Returns the route for hashes shaped like "#/page". An empty hash means the
+// home page; any OTHER hash (for example an in-page anchor such as the skip
+// link's "#main") returns null so it can never change the current route.
+function routeFromHash() {
+  const hash = window.location.hash || ''
+  const m = hash.match(/^#\/([a-z-]+)/)
+  if (m) return m[1]
+  return hash === '' || hash === '#' ? 'home' : null
 }
 
 function useHashRoute() {
-  const [route, setRoute] = useState(() => parseHash())
+  const [route, setRoute] = useState(() => routeFromHash() || 'home')
   useEffect(() => {
-    const onHash = () => setRoute(parseHash())
+    const onHash = () => {
+      const r = routeFromHash()
+      if (r) setRoute(r)
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -71,21 +80,31 @@ export default function App() {
   const openModal = (type, props = {}) => setModal({ type, props })
   const closeModal = () => setModal(null)
 
-  // ---- theme (light / dark / system) ----
+  // ---- theme, text size and reduced motion (light / dark / system) ----
   useEffect(() => {
+    const s = store.state.settings
     const apply = () => {
-      const t = store.state.settings.theme
-      const dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      const attrs = appearanceAttrs(s, {
+        prefersDark: window.matchMedia('(prefers-color-scheme: dark)').matches,
+        prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      })
+      applyAppearance(document.documentElement, attrs)
       // theme-color must follow the IN-APP theme, not the OS preference
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#17151f' : '#faf6ef')
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', attrs.theme === 'dark' ? '#17151f' : '#faf6ef')
     }
     apply()
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => store.state.settings.theme === 'system' && apply()
-    mq.addEventListener?.('change', onChange)
-    return () => mq.removeEventListener?.('change', onChange)
-  }, [store.state.settings.theme])
+    const darkMq = window.matchMedia('(prefers-color-scheme: dark)')
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = () => apply()
+    darkMq.addEventListener?.('change', onChange)
+    motionMq.addEventListener?.('change', onChange)
+    return () => {
+      darkMq.removeEventListener?.('change', onChange)
+      motionMq.removeEventListener?.('change', onChange)
+    }
+  }, [store.state.settings.theme, store.state.settings.fontScale, store.state.settings.reducedMotion])
 
   // ---- surface storage problems honestly ----
   useEffect(() => {

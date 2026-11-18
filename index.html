@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Content Security Policy: scripts/styles/media only from this app.
+         'unsafe-inline' for styles is required by React's inline style props;
+         https:/http: in connect-src keeps the optional "direct" AI mode usable.
+         No tracking or third-party scripts are allowed. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: http:; worker-src 'self'; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
+    />
     <meta name="theme-color" content="#faf6ef" />
     <meta
       name="description"

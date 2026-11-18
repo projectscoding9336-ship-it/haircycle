@@ -117,17 +117,18 @@ export const MODULE_ICONS = {
   settings: Settings,
 }
 
-// Category → restrained color token (calendar + insights).
+// Category → restrained color token (calendar + insights). Ink variants so
+// icons built on them clear WCAG AA contrast on both themes.
 export const MODULE_TONES = {
-  hair: 'var(--sky)',
-  skincare: 'var(--rose)',
-  study: 'var(--accent)',
-  habits: 'var(--sage)',
-  goals: 'var(--gold)',
+  hair: 'var(--sky-ink)',
+  skincare: 'var(--rose-ink)',
+  study: 'var(--accent-strong)',
+  habits: 'var(--sage-ink)',
+  goals: 'var(--gold-ink)',
   calendar: 'var(--accent-strong)',
-  products: 'var(--sky)',
-  routines: 'var(--rose)',
-  journal: 'var(--sage)',
+  products: 'var(--sky-ink)',
+  routines: 'var(--rose-ink)',
+  journal: 'var(--sage-ink)',
   settings: 'var(--muted)',
 }
 

@@ -497,7 +497,7 @@ export default function Assistant() {
     <div className="page assistant-page">
       <header className="page-head">
         <div>
-          <h1 className="page-title row gap-sm"><Sparkles size={20} style={{ color: 'var(--rose)' }} /> {ai.assistantName || 'Lumi'}</h1>
+          <h1 className="page-title row gap-sm"><Sparkles size={20} style={{ color: 'var(--rose-ink)' }} /> {ai.assistantName || 'Lumi'}</h1>
           <p className="page-sub">
             {readiness.mode === 'mock' ? 'Offline demo mode' : readiness.mode === 'proxy' ? 'Connected through your site proxy' : 'Direct (testing) mode'}
             {' · '}can see {enabledCount}/10 areas · actions you approve are logged

@@ -5,7 +5,7 @@ import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, Chip, EmptyState, Menu, MenuItem, Modal, Tabs, useUI } from './ui.jsx'
 import { ArtSprout } from './Art.jsx'
-import { Flame } from './icons.jsx'
+import { Flame, Minus, Plus } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
 import { DAY_NAMES } from '../lib/model.js'
 import { addDays, formatDate, todayISO, weekDays, compareISO } from '../lib/dates.js'
@@ -63,9 +63,9 @@ function TodayControl({ habit, today }) {
   if (target > 1) {
     return (
       <span className="row gap-sm">
-        <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', habit.id, today, -1)} aria-label="Decrease">−</button>
+        <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', habit.id, today, -1)} aria-label="Decrease"><Minus size={16} aria-hidden="true" /></button>
         <span className="habit-count">{value}/{target}</span>
-        <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', habit.id, today, 1)} aria-label="Increase">＋</button>
+        <button type="button" className="btn-icon" onClick={() => act(store, 'incrementHabitCheckin', habit.id, today, 1)} aria-label="Increase"><Plus size={16} aria-hidden="true" /></button>
       </span>
     )
   }

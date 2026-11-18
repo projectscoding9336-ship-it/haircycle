@@ -2,8 +2,8 @@
 // Kept separate from store.jsx to avoid circular imports.
 import { createContext, useContext } from 'react'
 import {
-  BookOpen, CalendarDays, Droplets, Flower2, Home as HomeIcon,
-  Repeat, Settings, Sparkles, Target,
+  BookOpen, CalendarDays, ClipboardList, Droplets, Flower2, Home as HomeIcon,
+  Radar, Repeat, Settings, Sparkles, Target, TrendingUp, User,
 } from './components/icons.jsx'
 
 export const AppCtx = createContext(null)
@@ -15,6 +15,8 @@ export function useApp() {
 }
 
 // Icon = Lucide component (rendered as <n.icon size={..} /> by the shell).
+// The nine original pages are still here, unchanged — existing links such as
+// go('hair') and hashes like #/hair keep working exactly as before.
 export const NAV = [
   { id: 'home', label: 'Home', icon: HomeIcon },
   { id: 'assistant', label: 'Assistant', icon: Sparkles, module: 'ai' },
@@ -32,4 +34,32 @@ export const VISIBLE_NAV = (state) =>
     if (!n.module) return true
     if (n.module === 'ai') return state?.ai?.enabled !== false
     return state?.settings?.modules?.[n.module] !== false
+  })
+
+// ---------------------------------------------------------------- LifeOS
+// Six top-level destinations group those pages. This is a navigation layer,
+// NOT a page rewrite: clicking a destination opens the primary page below,
+// and its other pages appear as sub-items in the sidebar / More sheet.
+export const DESTINATIONS = [
+  { id: 'today', label: 'Today', icon: HomeIcon, primary: 'home', pages: ['home', 'calendar'] },
+  { id: 'explore', label: 'Explore', icon: Radar, primary: 'hair', pages: ['hair', 'skincare'] },
+  { id: 'organise', label: 'Organise', icon: ClipboardList, primary: 'habits', pages: ['habits', 'study'] },
+  { id: 'ai', label: 'AI', icon: Sparkles, primary: 'assistant', pages: ['assistant'], module: 'ai' },
+  { id: 'insights', label: 'Insights', icon: TrendingUp, primary: 'goals', pages: ['goals'] },
+  { id: 'profile', label: 'Profile', icon: User, primary: 'settings', pages: ['settings'] },
+]
+
+// Which destination is the given page route part of? Defaults to Today so an
+// unknown hash can never leave the navigation in a confusing "nothing on"
+// state.
+export function destinationForRoute(route) {
+  return DESTINATIONS.find((d) => d.pages.includes(route))?.id || 'today'
+}
+
+// Module switches still work: hiding a module hides its whole destination.
+export const VISIBLE_DESTINATIONS = (state) =>
+  DESTINATIONS.filter((d) => {
+    if (!d.module) return true
+    if (d.module === 'ai') return state?.ai?.enabled !== false
+    return state?.settings?.modules?.[d.module] !== false
   })

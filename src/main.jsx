@@ -3,16 +3,27 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { StoreProvider } from './store.jsx'
 import { UIProvider } from './components/ui.jsx'
+import { appearanceAttrs, applyAppearance } from './lib/appearance.js'
+import { STORAGE_KEY } from './lib/model.js'
 import './index.css'
 
-// Apply the saved theme before first paint to avoid a flash.
+// Apply the saved theme / text size / motion preference before first paint so
+// nothing flashes the wrong way. Reads the raw stored settings (the React
+// store has not started yet); falls back to the same defaults as lib/appearance.
 try {
-  const raw = localStorage.getItem('haircycle:data:v1')
-  const theme = raw ? JSON.parse(raw)?.settings?.theme : 'system'
-  const dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  const raw = localStorage.getItem(STORAGE_KEY)
+  const settings = raw ? JSON.parse(raw)?.settings : null
+  applyAppearance(
+    document.documentElement,
+    appearanceAttrs(settings || {}, {
+      prefersDark: window.matchMedia('(prefers-color-scheme: dark)').matches,
+      prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    }),
+  )
 } catch {
   document.documentElement.dataset.theme = 'light'
+  document.documentElement.dataset.fontscale = 'standard'
+  document.documentElement.dataset.motion = 'off'
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(

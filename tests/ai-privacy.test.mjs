@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { defaultState, migrate } from '../src/lib/model.js'
+import { defaultState, migrate, SCHEMA_VERSION } from '../src/lib/model.js'
 import { buildContext, detectConflicts } from '../src/lib/ai/context.js'
 import { makeAuditEvent } from '../src/lib/ai/audit.js'
 import { validateProposal } from '../src/lib/ai/proposal.js'
@@ -141,7 +141,7 @@ test('v2 → v3 migration adds the AI slice without touching existing data', () 
   assert.equal(state.ai.assistantName, 'Lumi')
   assert.equal(state.ai.moduleAccess.hair, true)
   assert.deepEqual(state.ai.conversations, [])
-  assert.equal(state.version, 3)
+  assert.equal(state.version, SCHEMA_VERSION)
   // migration is idempotent
   const again = migrate(state)
   assert.equal(again.migrated, false)

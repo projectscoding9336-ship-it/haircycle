@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { exportJSON, importJSON } from '../src/lib/persist.js'
-import { defaultState } from '../src/lib/model.js'
+import { defaultState, SCHEMA_VERSION } from '../src/lib/model.js'
 
 test('importJSON round-trips an exported backup', () => {
   const s = defaultState()
@@ -21,7 +21,7 @@ test('importJSON accepts a raw v1-style state (no wrapper)', () => {
   }))
   assert.equal(res.ok, true)
   assert.equal(res.migrated, true)
-  assert.equal(res.state.version, 3)
+  assert.equal(res.state.version, SCHEMA_VERSION)
   assert.equal(res.state.washes[0].date, '2026-11-10') // record preserved
   assert.equal(res.state.settings.washIntervalDays, 4) // setting carried over
 })

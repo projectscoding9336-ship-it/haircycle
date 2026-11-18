@@ -1,12 +1,20 @@
-// Data model: constants, defaults, and the safe v1 -> v2 migration.
-// Pure module (no browser APIs) so it can be unit-tested in Node.
+// Data model: constants, defaults, and the safe versioned migration
+// (v1 → v2 → v3 → v4). Pure module (no browser APIs) so it can be unit-tested
+// in Node. No migration ever discards a record the previous version understood.
 import { todayISO } from './dates.js'
 import { uid } from './id.js'
 
 export const STORAGE_KEY = 'haircycle:data:v1' // kept from v1 so existing data is found
 export const BACKUP_KEY = 'haircycle:data:backup:v1'
-export const SCHEMA_VERSION = 3
+// Snapshot taken right before an import replaces everything, so a mistaken
+// restore can still be recovered from Settings → Data & privacy.
+export const PREIMPORT_KEY = 'haircycle:data:preimport'
+export const SCHEMA_VERSION = 4
 export const APP_NAME = 'HairCycle Life'
+
+// Accessibility / personalisation choices stored in settings (schema v4).
+export const FONT_SCALES = ['standard', 'large', 'xl']
+export const MOTION_MODES = ['system', 'on', 'off']
 
 // Module access keys the AI can read (users toggle these individually).
 export const AI_MODULES = ['hair', 'skincare', 'study', 'habits', 'goals', 'calendar', 'products', 'routines', 'journal', 'settings']
@@ -215,6 +223,10 @@ export function defaultState() {
     version: SCHEMA_VERSION,
     settings: {
       theme: 'system',
+      // Text size + motion preference (see lib/appearance.js for how they
+      // become DOM attributes). 'system' = follow the OS setting.
+      fontScale: 'standard',
+      reducedMotion: 'system',
       sidebarCollapsed: false,
       displayName: '',
       washIntervalDays: 3,
@@ -334,6 +346,10 @@ function ensureV2Shape(parsed) {
     settings: {
       ...base.settings,
       ...(parsed.settings || {}),
+      // Normalise the accessibility choices added in schema v4: anything we
+      // don't recognise falls back to the safe default instead of being kept.
+      fontScale: FONT_SCALES.includes(parsed.settings?.fontScale) ? parsed.settings.fontScale : 'standard',
+      reducedMotion: MOTION_MODES.includes(parsed.settings?.reducedMotion) ? parsed.settings.reducedMotion : 'system',
       modules: { ...base.settings.modules, ...(parsed.settings?.modules || {}) },
       reminders: { ...base.settings.reminders, ...(parsed.settings?.reminders || {}) },
       widgets: mergeWidgets(parsed.settings?.widgets),
@@ -373,6 +389,14 @@ function ensureV2Shape(parsed) {
   return s
 }
 
+// v3 -> v4: adds the accessibility choices (text size, reduced motion).
+// Purely additive — every existing record and setting is carried over intact.
+function migrateV3ToV4(v3) {
+  const s = ensureV2Shape(v3)
+  if (!s.meta.migratedFrom) s.meta.migratedFrom = 3
+  return s
+}
+
 // Entry point used by persist.js. Accepts anything; returns {state, migrated, fromVersion}.
 export function migrate(parsed) {
   if (!parsed || typeof parsed !== 'object') {
@@ -382,9 +406,12 @@ export function migrate(parsed) {
     return { state: migrateV1ToV2(parsed), migrated: true, fromVersion: 1 }
   }
   if (parsed.version === 2) {
-    // v2 → v3: adds the AI slice (assistant settings, memories, audit log).
-    // All existing records are preserved untouched.
+    // v2 → v4: adds the AI slice (assistant settings, memories, audit log) and
+    // the v4 accessibility settings. All existing records are preserved.
     return { state: ensureV2Shape(parsed), migrated: true, fromVersion: 2 }
+  }
+  if (parsed.version === 3) {
+    return { state: migrateV3ToV4(parsed), migrated: true, fromVersion: 3 }
   }
   if (parsed.version === SCHEMA_VERSION) {
     return { state: ensureV2Shape(parsed), migrated: false, fromVersion: SCHEMA_VERSION }

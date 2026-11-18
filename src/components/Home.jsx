@@ -55,7 +55,7 @@ function HeaderWidget() {
         <div>
           <p className="greet-hi">
             {greetingFor(hour)}, {store.state.settings.displayName || 'friend'}{' '}
-            <Sparkles size={16} style={{ verticalAlign: '-3px', color: 'var(--rose)' }} />
+            <Sparkles size={16} style={{ verticalAlign: '-3px', color: 'var(--rose-ink)' }} />
           </p>
           <p className="greet-date">{formatDate(today, 'long')}</p>
         </div>
@@ -356,7 +356,7 @@ function RecentWidget() {
       <div className="stack-sm">
         {list.slice(0, 6).map((i) => (
           <div key={i.key} className="row-link static">
-            <span className="ellipsis"><Check size={14} style={{ color: 'var(--sage)' }} /> {i.title}</span>
+            <span className="ellipsis"><Check size={14} style={{ color: 'var(--sage-ink)' }} /> {i.title}</span>
             <span className="muted-sm">{i.date === today ? 'today' : relDays(i.date)}</span>
           </div>
         ))}

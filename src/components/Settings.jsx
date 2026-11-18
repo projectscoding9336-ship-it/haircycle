@@ -5,8 +5,8 @@ import { useStore } from '../store.jsx'
 import { Badge, Btn, Card, CheckRow, Field, IconBtn, Modal, Segmented, Stepper, TextInput, useUI } from './ui.jsx'
 import { Download, Lightbulb, Upload } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
-import { APP_NAME, BACKUP_KEY, migrate, WIDGET_LABELS } from '../lib/model.js'
-import { exportJSON, importJSON, eraseAll, storedBytes } from '../lib/persist.js'
+import { APP_NAME, BACKUP_KEY, migrate, PREIMPORT_KEY, WIDGET_LABELS } from '../lib/model.js'
+import { exportJSON, importJSON, eraseAll, readPreimport, snapshotBeforeImport, storedBytes } from '../lib/persist.js'
 import { addDays, formatDate, todayISO } from '../lib/dates.js'
 import { isStandalone } from './Shell.jsx'
 import SettingsAi from './SettingsAi.jsx'
@@ -43,11 +43,16 @@ function DataSection() {
   const state = store.state
 
   let hasMigrationBackup = false
+  let hasPreimport = false
   try {
     hasMigrationBackup = !!localStorage.getItem(BACKUP_KEY)
+    hasPreimport = !!localStorage.getItem(PREIMPORT_KEY)
   } catch {
     hasMigrationBackup = false
+    hasPreimport = false
   }
+  // readPreimport() checks the snapshot is real JSON before we offer it.
+  const preimportUsable = hasPreimport && !!readPreimport()
 
   const download = (name, text) => {
     const blob = new Blob([text], { type: 'application/json' })
@@ -77,9 +82,16 @@ function DataSection() {
       return
     }
     const d = res.state
+    // Save a snapshot BEFORE anything is replaced. If storage is full we still
+    // tell the user, so they can export manually instead of losing data.
+    const snapOk = snapshotBeforeImport(state)
     const ok = await confirm({
       title: 'Replace your current data?',
-      body: `The backup contains ${d.washes.length} wash record(s), ${d.tasks.length} task(s), ${d.habits.length} habit(s), ${d.study.items.length} study item(s) and ${d.journals.length} journal entr(ies). Your current data will be overwritten (a fresh export is recommended first).`,
+      body: `The backup contains ${d.washes.length} wash record(s), ${d.tasks.length} task(s), ${d.habits.length} habit(s), ${d.study.items.length} study item(s) and ${d.journals.length} journal entr(ies). Your current data will be overwritten. ${
+        snapOk
+          ? 'A safety snapshot of your current data has been saved — you can download it from this page afterwards.'
+          : 'WARNING: the safety snapshot could not be saved (browser storage may be full). Export a backup first if you are unsure.'
+      }`,
       confirmLabel: 'Replace everything',
       danger: true,
     })
@@ -130,6 +142,18 @@ function DataSection() {
             }}
           >
             Download pre-upgrade backup
+          </Btn>
+        )}
+        {preimportUsable && (
+          <Btn
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              download('haircycle-life-before-last-import.json', JSON.stringify(readPreimport(), null, 2))
+              toast('Pre-import snapshot downloaded')
+            }}
+          >
+            Download snapshot before last import
           </Btn>
         )}
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImportFile} />
@@ -297,6 +321,30 @@ export default function Settings() {
             value={s.theme}
             onChange={(v) => act(store, 'setSetting', { theme: v })}
             ariaLabel="Theme"
+          />
+        </Field>
+        <Field label="Text size" hint="Makes words bigger across the whole app. Icons stay the same size.">
+          <Segmented
+            options={[
+              { id: 'standard', label: 'Standard' },
+              { id: 'large', label: 'Large' },
+              { id: 'xl', label: 'Extra large' },
+            ]}
+            value={s.fontScale || 'standard'}
+            onChange={(v) => act(store, 'setSetting', { fontScale: v })}
+            ariaLabel="Text size"
+          />
+        </Field>
+        <Field label="Motion" hint="Reduced motion removes the sliding and fading animations. System follows your device setting.">
+          <Segmented
+            options={[
+              { id: 'system', label: 'System' },
+              { id: 'on', label: 'Reduce' },
+              { id: 'off', label: 'Full' },
+            ]}
+            value={s.reducedMotion || 'system'}
+            onChange={(v) => act(store, 'setSetting', { reducedMotion: v })}
+            ariaLabel="Motion"
           />
         </Field>
       </Card>

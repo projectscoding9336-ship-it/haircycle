@@ -1,7 +1,7 @@
 // Reusable UI kit: cards, buttons, inputs, modal (with focus trap), confirm
 // dialogs and toasts. Everything here is functional, not decorative.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { AlertCircle, CheckCircle2, Icon, Info, Sparkles } from './icons.jsx'
+import { AlertCircle, CheckCircle2, Icon, Info, Minus, Plus, Sparkles, X } from './icons.jsx'
 
 const UICtx = createContext(null)
 let toastSeq = 1
@@ -131,7 +131,7 @@ export function Modal({ title, onClose, children, footer, wide = false }) {
         <header className="modal-head">
           <h2 className="modal-title">{title}</h2>
           <button type="button" className="btn-icon" onClick={onClose} aria-label="Close">
-            ✕
+            <X size={18} aria-hidden="true" />
           </button>
         </header>
         <div className="modal-body">{children}</div>
@@ -142,6 +142,11 @@ export function Modal({ title, onClose, children, footer, wide = false }) {
 }
 
 // ---------------------------------------------------------------- basics
+// Keyboard accessibility: first tab stop jumps past navigation to #main.
+export function SkipLink({ target = '#main', label = 'Skip to content' }) {
+  return <a className="skip-link" href={target}>{label}</a>
+}
+
 export function Card({ title, sub, actions, children, className = '' }) {
   return (
     <section className={`card ${className}`}>

@@ -1,10 +1,10 @@
 // App shell: collapsible desktop sidebar, mobile top bar + bottom navigation,
 // "More" sheet, and the global quick-add menu.
 import { useMemo, useState } from 'react'
-import { useApp, VISIBLE_NAV } from '../appctx.js'
+import { destinationForRoute, useApp, VISIBLE_DESTINATIONS, VISIBLE_NAV } from '../appctx.js'
 import { useStore } from '../store.jsx'
 import { act } from '../lib/act-helper.js'
-import { Modal } from './ui.jsx'
+import { Modal, SkipLink } from './ui.jsx'
 import {
   CheckSquare, Droplets, FlaskConical, Flower2, Icon, Lightbulb, Menu, Moon,
   PanelLeft, PanelLeftClose, Plus, Repeat, Sparkles, Sun, Timer,
@@ -49,6 +49,8 @@ export default function Shell({ children }) {
   const [quickOpen, setQuickOpen] = useState(false)
   const collapsed = store.state.settings.sidebarCollapsed
   const nav = useMemo(() => VISIBLE_NAV(store.state), [store.state])
+  const dests = useMemo(() => VISIBLE_DESTINATIONS(store.state), [store.state])
+  const activeDest = destinationForRoute(route)
 
   const onNav = (id) => {
     go(id)
@@ -60,6 +62,8 @@ export default function Shell({ children }) {
 
   return (
     <div className={`shell ${collapsed ? 'collapsed' : ''}`}>
+      {/* Keyboard users can jump straight to the page content. */}
+      <SkipLink />
       {/* ---------- desktop sidebar ---------- */}
       <aside className="sidebar" aria-label="Main navigation">
         <div className="side-brand">
@@ -71,13 +75,43 @@ export default function Shell({ children }) {
             </div>
           )}
         </div>
-        <nav className="side-nav">
-          {nav.map((n) => (
-            <button key={n.id} type="button" className={`side-item ${route === n.id ? 'on' : ''}`} onClick={() => go(n.id)} title={n.label}>
-              <span className="side-icon" aria-hidden="true"><Icon icon={n.icon} size={18} /></span>
-              {!collapsed && <span className="side-label">{n.label}</span>}
-            </button>
-          ))}
+        <nav className="side-nav" aria-label="LifeOS destinations">
+          {dests.map((d) => {
+            const active = activeDest === d.id
+            return (
+              <div key={d.id} className="dest-group">
+                <button
+                  type="button"
+                  className={`side-item ${active ? 'on' : ''}`}
+                  onClick={() => onNav(d.primary)}
+                  title={d.label}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <span className="side-icon" aria-hidden="true"><Icon icon={d.icon} size={18} /></span>
+                  {!collapsed && <span className="side-label">{d.label}</span>}
+                </button>
+                {active && !collapsed && (
+                  <div className="side-subnav">
+                    {d.pages.map((pageId) => {
+                      const p = nav.find((n) => n.id === pageId)
+                      if (!p) return null
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className={`side-subitem ${route === p.id ? 'on' : ''}`}
+                          onClick={() => onNav(p.id)}
+                          aria-current={route === p.id ? 'page' : undefined}
+                        >
+                          {p.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </nav>
         <div className="side-footer">
           <button type="button" className="btn btn-primary btn-block" onClick={() => setQuickOpen(true)}>
@@ -111,7 +145,7 @@ export default function Shell({ children }) {
       </header>
 
       {/* ---------- content ---------- */}
-      <main className="main" id="main">{children}</main>
+      <main className="main" id="main" tabIndex={-1}>{children}</main>
 
       {/* ---------- floating assistant quick access (every module) ---------- */}
       {route !== 'assistant' && store.state.ai?.enabled && (
@@ -129,7 +163,13 @@ export default function Shell({ children }) {
       {/* ---------- mobile bottom nav ---------- */}
       <nav className="tabbar" aria-label="Main navigation">
         {mobilePrimary.map((n) => (
-          <button key={n.id} type="button" className={`tab ${route === n.id ? 'on' : ''}`} onClick={() => onNav(n.id)}>
+          <button
+            key={n.id}
+            type="button"
+            className={`tab ${route === n.id ? 'on' : ''}`}
+            onClick={() => onNav(n.id)}
+            aria-current={route === n.id ? 'page' : undefined}
+          >
             <span className="tab-icon" aria-hidden="true"><Icon icon={n.icon} size={19} /></span>
             <span className="tab-label">{n.label}</span>
           </button>
@@ -143,13 +183,40 @@ export default function Shell({ children }) {
       {/* ---------- More sheet ---------- */}
       {moreOpen && (
         <Modal title="All sections" onClose={() => setMoreOpen(false)}>
-          <div className="more-grid">
-            {nav.map((n) => (
-              <button key={n.id} type="button" className={`more-item ${route === n.id ? 'on' : ''}`} onClick={() => onNav(n.id)}>
-                <span className="more-icon" aria-hidden="true"><Icon icon={n.icon} size={20} /></span>
-                <span>{n.label}</span>
-              </button>
-            ))}
+          <div className="stack-sm">
+            {dests.map((d) => {
+              const active = activeDest === d.id
+              return (
+                <div key={d.id} className="more-group">
+                  <button
+                    type="button"
+                    className={`more-item ${active ? 'on' : ''}`}
+                    onClick={() => onNav(d.primary)}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <span className="more-icon" aria-hidden="true"><Icon icon={d.icon} size={20} /></span>
+                    <span>{d.label}</span>
+                  </button>
+                  <div className="more-subnav">
+                    {d.pages.map((pageId) => {
+                      const p = nav.find((n) => n.id === pageId)
+                      if (!p) return null
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className={`more-subitem ${route === p.id ? 'on' : ''}`}
+                          onClick={() => onNav(p.id)}
+                          aria-current={route === p.id ? 'page' : undefined}
+                        >
+                          {p.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
           </div>
           {!isStandalone() && (
             <p className="hint install-hint">

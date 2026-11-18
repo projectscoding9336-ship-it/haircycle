@@ -1,6 +1,6 @@
 // Browser persistence. All localStorage access is guarded so this module can
 // also be imported in Node tests without touching browser globals.
-import { BACKUP_KEY, migrate, STORAGE_KEY } from './model.js'
+import { BACKUP_KEY, migrate, PREIMPORT_KEY, STORAGE_KEY } from './model.js'
 
 export function storageAvailable() {
   try {
@@ -105,9 +105,37 @@ export function eraseAll() {
   try {
     localStorage.removeItem(STORAGE_KEY)
     localStorage.removeItem(BACKUP_KEY)
+    localStorage.removeItem(PREIMPORT_KEY)
     return true
   } catch {
     return false
+  }
+}
+
+// ------------------------------------------------------------ import safety
+// Written immediately before an import replaces the current data, so a
+// mistaken restore can be downloaded (and re-imported) afterwards.
+// Returns false when storage is full — the caller should tell the user.
+export function snapshotBeforeImport(state) {
+  try {
+    localStorage.setItem(PREIMPORT_KEY, JSON.stringify(state))
+    return true
+  } catch {
+    return false
+  }
+}
+
+// Returns the saved snapshot as a plain state object, or null when there is
+// nothing usable there (missing or corrupted — never throws).
+export function readPreimport() {
+  try {
+    const raw = localStorage.getItem(PREIMPORT_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    return parsed
+  } catch {
+    return null
   }
 }
 
