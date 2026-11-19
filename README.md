@@ -5,7 +5,7 @@ planning — with a built-in AI assistant. 100% static (works as a PWA), data st
 in your browser (localStorage), no account, no backend.
 
 **Live:** https://smooth-tinsel-e2z9.here.now/
-**Last deployed version:** `01M7RV7G2463DRP946KC37N28N` (Phase 3 onboarding; verified on the live site).
+**Last deployed version:** `01M7RW6BHY7RPT1G9DNG3NKYDN` (Phase 4 hubs; verified on the live site).
 
 **What's in 2.0** (over the original app — every original feature is preserved):
 
@@ -39,6 +39,10 @@ in your browser (localStorage), no account, no backend.
   (name, module choices, optional starter examples), a Profile page to personalise
   or replay the welcome, and clearly marked example records that can be removed
   without touching anything you created.
+- **Real destination hubs (Phase 4)** — the Organise hub gathers tasks, habits,
+  study items and goals with filters, quick-add and edit links into existing forms;
+  the Insights hub shows wash cadence, habit consistency/streaks, study time and
+  goal progress computed locally from your records (no uploads, no invented numbers).
 
 ---
 
@@ -62,7 +66,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 219 tests (218 pass, 1 opt-in skip)
+node --test                 # full suite: 222 tests (221 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.
