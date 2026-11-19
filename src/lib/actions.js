@@ -15,6 +15,12 @@ export function recomputeNextWash(state) {
 // ---------------------------------------------------------------- settings
 export const setSetting = (state, patch) => ({ ...state, settings: { ...state.settings, ...patch } })
 
+// First-run welcome is finished. Only the flag changes — no records touched.
+export const completeOnboarding = (state) => ({
+  ...state,
+  meta: { ...state.meta, onboardingDone: true },
+})
+
 export const setWidgetOn = (state, id, on) =>
   setSetting(state, {
     widgets: state.settings.widgets.map((w) => (w.id === id ? { ...w, on } : w)),
@@ -69,6 +75,17 @@ export const deleteProduct = (state, id) => ({
     steps: r.steps.map((s) => (s.productId === id ? { ...s, productId: null } : s)),
   })),
 })
+
+// Removes ONLY records explicitly marked as starter examples. Everything a
+// user created (or an older, unmarked record) is left exactly as it is.
+// Example products are unlinked from washes/routines using the same safe
+// deleteProduct path used by the regular delete button.
+export const clearExampleData = (state) => {
+  const exampleIds = state.products.filter((p) => p.isExample === true).map((p) => p.id)
+  let next = exampleIds.reduce((s, id) => deleteProduct(s, id), state)
+  next = { ...next, routines: next.routines.filter((r) => r.isExample !== true) }
+  return next
+}
 
 // ---------------------------------------------------------------- routines
 export const addRoutine = (state, routine) => ({

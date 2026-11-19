@@ -196,15 +196,15 @@ export function defaultRoutines(legacyLabels) {
   const washSteps = legacyLabels && legacyLabels.length ? legacyLabels : LEGACY_WASH_ROUTINE
   return [
     {
-      id: uid(), name: 'Wash day', category: 'wash', icon: '💧',
+      id: uid(), name: 'Wash day', category: 'wash', icon: '💧', isExample: true,
       steps: washSteps.map((label) => step(typeof label === 'string' ? label : label.title)),
     },
     {
-      id: uid(), name: 'Morning skincare', category: 'skin-am', icon: '🌤️',
+      id: uid(), name: 'Morning skincare', category: 'skin-am', icon: '🌤️', isExample: true,
       steps: [step('Cleanse gently'), step('Moisturizer'), step('Sunscreen if going outside')],
     },
     {
-      id: uid(), name: 'Evening skincare', category: 'skin-pm', icon: '🌙',
+      id: uid(), name: 'Evening skincare', category: 'skin-pm', icon: '🌙', isExample: true,
       steps: [step('Cleanse gently (remove sunscreen)'), step('Moisturizer')],
     },
   ]
@@ -213,8 +213,8 @@ export function defaultRoutines(legacyLabels) {
 export function defaultProducts() {
   const d = todayISO()
   return [
-    { id: uid(), name: 'Everyday Shampoo', brand: '', category: 'shampoo', customCategory: '', ingredients: '', purpose: '', directions: '', frequency: '', addedDate: d, purchaseDate: '', expiryDate: '', status: 'active', notes: '', reactions: '' },
-    { id: uid(), name: 'Everyday Conditioner', brand: '', category: 'conditioner', customCategory: '', ingredients: '', purpose: '', directions: '', frequency: '', addedDate: d, purchaseDate: '', expiryDate: '', status: 'active', notes: '', reactions: '' },
+    { id: uid(), name: 'Everyday Shampoo', brand: '', category: 'shampoo', customCategory: '', ingredients: '', purpose: '', directions: '', frequency: '', addedDate: d, purchaseDate: '', expiryDate: '', status: 'active', notes: '', reactions: '', isExample: true },
+    { id: uid(), name: 'Everyday Conditioner', brand: '', category: 'conditioner', customCategory: '', ingredients: '', purpose: '', directions: '', frequency: '', addedDate: d, purchaseDate: '', expiryDate: '', status: 'active', notes: '', reactions: '', isExample: true },
   ]
 }
 
@@ -270,7 +270,9 @@ export function defaultState() {
       usage: { requests: 0, promptTokens: 0, completionTokens: 0, lastUsedAt: null },
       provider: { mode: 'proxy', baseUrl: '', model: '', proxyPath: '' },
     },
-    meta: { createdAt: new Date().toISOString(), migratedFrom: null },
+    // Only brand-new profiles show the welcome. Existing profiles have a meta
+    // object without this key, which the UI treats as "already welcomed".
+    meta: { createdAt: new Date().toISOString(), migratedFrom: null, onboardingDone: false },
   }
 }
 
@@ -354,6 +356,13 @@ function ensureV2Shape(parsed) {
       reminders: { ...base.settings.reminders, ...(parsed.settings?.reminders || {}) },
       widgets: mergeWidgets(parsed.settings?.widgets),
     },
+  }
+  s.meta = {
+    ...base.meta,
+    ...(parsed.meta || {}),
+    // Existing profiles have already seen the app; never welcome them again.
+    // Only an explicit false (a brand-new profile saved mid-welcome) survives.
+    onboardingDone: parsed.meta?.onboardingDone === false ? false : true,
   }
   s.washes = Array.isArray(parsed.washes) ? parsed.washes.map((w) => migrateWashV1(w) && { ...migrateWashV1(w), ...w }) : []
   s.products = Array.isArray(parsed.products) ? parsed.products.map((p) => ({ ...migrateProductV1(p), ...p })) : base.products

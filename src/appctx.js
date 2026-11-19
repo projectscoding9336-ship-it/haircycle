@@ -26,6 +26,7 @@ export const NAV = [
   { id: 'study', label: 'Study Planner', icon: BookOpen, module: 'study' },
   { id: 'habits', label: 'Habits', icon: Repeat, module: 'habits' },
   { id: 'goals', label: 'Goals & Insights', icon: Target, module: 'goals' },
+  { id: 'profile', label: 'Personalise', icon: User },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
 
@@ -46,7 +47,7 @@ export const DESTINATIONS = [
   { id: 'organise', label: 'Organise', icon: ClipboardList, primary: 'habits', pages: ['habits', 'study'] },
   { id: 'ai', label: 'AI', icon: Sparkles, primary: 'assistant', pages: ['assistant'], module: 'ai' },
   { id: 'insights', label: 'Insights', icon: TrendingUp, primary: 'goals', pages: ['goals'] },
-  { id: 'profile', label: 'Profile', icon: User, primary: 'settings', pages: ['settings'] },
+  { id: 'profile', label: 'Profile', icon: User, primary: 'settings', pages: ['profile', 'settings'] },
 ]
 
 // Which destination is the given page route part of? Defaults to Today so an

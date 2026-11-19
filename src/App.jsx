@@ -12,6 +12,8 @@ import Study from './components/Study.jsx'
 import Habits from './components/Habits.jsx'
 import Goals from './components/Goals.jsx'
 import Settings from './components/Settings.jsx'
+import Profile from './components/Profile.jsx'
+import Onboarding from './components/Onboarding.jsx'
 import WashForm from './components/forms/WashForm.jsx'
 import TaskForm from './components/forms/TaskForm.jsx'
 import ProductForm from './components/forms/ProductForm.jsx'
@@ -36,6 +38,7 @@ const PAGES = {
   habits: Habits,
   goals: Goals,
   settings: Settings,
+  profile: Profile,
 }
 
 // Returns the route for hashes shaped like "#/page". An empty hash means the
@@ -79,6 +82,16 @@ export default function App() {
 
   const openModal = (type, props = {}) => setModal({ type, props })
   const closeModal = () => setModal(null)
+
+  // ---- first-run welcome: brand-new profiles only (meta flag === false) ----
+  const welcomeShown = useRef(false)
+  useEffect(() => {
+    if (welcomeShown.current) return
+    if (store.state.meta?.onboardingDone === false) {
+      welcomeShown.current = true
+      openModal('onboarding')
+    }
+  }, [store.state.meta?.onboardingDone])
 
   // ---- theme, text size and reduced motion (light / dark / system) ----
   useEffect(() => {
@@ -217,6 +230,8 @@ export default function App() {
             <HabitsQuick />
           </M>
         )
+      case 'onboarding':
+        return <Onboarding onDone={closeModal} />
       default:
         return null
     }
