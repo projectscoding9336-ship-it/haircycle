@@ -14,6 +14,8 @@ import Goals from './components/Goals.jsx'
 import Settings from './components/Settings.jsx'
 import Profile from './components/Profile.jsx'
 import Onboarding from './components/Onboarding.jsx'
+import Organise from './components/Organise.jsx'
+import Insights from './components/Insights.jsx'
 import WashForm from './components/forms/WashForm.jsx'
 import TaskForm from './components/forms/TaskForm.jsx'
 import ProductForm from './components/forms/ProductForm.jsx'
@@ -39,6 +41,8 @@ const PAGES = {
   goals: Goals,
   settings: Settings,
   profile: Profile,
+  organise: Organise,
+  insights: Insights,
 }
 
 // Returns the route for hashes shaped like "#/page". An empty hash means the
