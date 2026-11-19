@@ -5,7 +5,7 @@ planning — with a built-in AI assistant. 100% static (works as a PWA), data st
 in your browser (localStorage), no account, no backend.
 
 **Live:** https://smooth-tinsel-e2z9.here.now/
-**Last deployed version:** `01M5XZ9MPBMXSTGWMS38WPG347` (verified: bundle served, live Hive completion returned `200`).
+**Last deployed version:** `01M7RV7G2463DRP946KC37N28N` (Phase 3 onboarding; verified on the live site).
 
 **What's in 2.0** (over the original app — every original feature is preserved):
 
@@ -29,6 +29,16 @@ in your browser (localStorage), no account, no backend.
 - **Hardened AI safety** — 30-op allowlist, module permissions, minimum-context
   retrieval, prompt-injection containment, sensitive-action confirmations bound
   to a state hash, append-only redacted audit log (see below).
+- **LifeOS foundation (Phase 2)** — six top-level destinations (Today, Explore,
+  Organise, AI, Insights, Profile) layered over the original pages, schema v4
+  with safe migration, debounced autosave, a pre-import safety snapshot,
+  text-size / reduced-motion settings, keyboard skip link, `aria-current` and
+  WCAG-AA contrast text tokens. A Content Security Policy blocks third-party
+  scripts.
+- **Gentle onboarding (Phase 3)** — a one-time welcome for brand-new profiles
+  (name, module choices, optional starter examples), a Profile page to personalise
+  or replay the welcome, and clearly marked example records that can be removed
+  without touching anything you created.
 
 ---
 
@@ -52,7 +62,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 201 tests (200 pass, 1 opt-in skip)
+node --test                 # full suite: 219 tests (218 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.
@@ -146,10 +156,11 @@ nudge card, feedback, activity, memories), `src/components/SettingsAi.jsx`
 (permissions, privacy, nudges, learned preferences, provider) and
 `src/components/Shell.jsx` (assistant FAB).
 
-Data schema is version 3 (`SCHEMA_VERSION` in `src/lib/model.js`); v1/v2 data
-migrates automatically and keeps all existing records. New AI fields
-(`insightFeedback`, `proactive`) are additive — older saved states gain safe
-defaults (nudges off) on load without a version bump.
+Data schema is version 4 (`SCHEMA_VERSION` in `src/lib/model.js`); v1/v2/v3 data
+migrates automatically and keeps all existing records. A one-time backup is
+written before any migration. New fields (AI, accessibility choices, onboarding
+flag) are additive — older saved states gain safe defaults (nudges off, no
+welcome) on load.
 
 ## Backup, restore, leaving
 
@@ -157,8 +168,10 @@ defaults (nudges off) on load without a version bump.
   record, memory, conversation and the audit log. Do this regularly; it is the
   only copy (your data lives in this browser's localStorage).
 - **Restore**: Settings → Data & privacy → Import — the file replaces current
-  data after a confirmation showing what it contains (a pre-migration backup is
-  offered automatically if an old-format file needs upgrading).
+  data after a confirmation showing what it contains. Before the replace, your
+  current data is snapshotted automatically; "Download snapshot before last
+  import" stays available on this page. A pre-migration backup is also offered
+  if an old-format file needs upgrading.
 - **Erase everything**: Settings → Data & privacy → Erase — removes the storage
   key entirely.
 - Deleting the browser/site data or using a different browser/device = the data
