@@ -51,6 +51,16 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Premium 3D Digital Universe (new Phase 5)** — the **home page itself** is an
+  explorable lavender/midnight world with eight interactive destinations
+  (Personal Space, Knowledge, Wellness, Productivity, Finance, Memory, AI and
+  Time portals). Select a platform by pointer, tap or keyboard to open a glass
+  holographic panel built from real records; rotate and zoom the world; every
+  portal opens its real page. A one-tap **Flat view** preserves the original
+  Smart Today dashboard, and a complete 2D universe covers reduced motion,
+  weak devices, hidden tabs and browsers without WebGL. Finance (local budgets
+  and savings) and a standalone Journal page are included; no reward or penalty
+  is attached to missed days.
 
 ---
 
@@ -74,7 +84,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 231 tests (230 pass, 1 opt-in skip)
+node --test                 # full suite: 237 tests (236 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.

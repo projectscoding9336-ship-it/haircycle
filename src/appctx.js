@@ -2,8 +2,8 @@
 // Kept separate from store.jsx to avoid circular imports.
 import { createContext, useContext } from 'react'
 import {
-  BookOpen, CalendarDays, ClipboardList, Droplets, Flower2, Home as HomeIcon,
-  Radar, Repeat, Settings, Sparkles, Target, TrendingUp, User,
+  BookOpen, CalendarDays, ClipboardList, Droplets, FileText, Flower2, Home as HomeIcon,
+  PieChart, Radar, Repeat, Settings, Sparkles, Target, TrendingUp, User,
 } from './components/icons.jsx'
 
 
@@ -31,6 +31,8 @@ export const NAV = [
   { id: 'habits', label: 'Habits', icon: Repeat, module: 'habits' },
   { id: 'insights', label: 'Insights hub', icon: TrendingUp },
   { id: 'goals', label: 'Goals & Insights', icon: Target, module: 'goals' },
+  { id: 'finance', label: 'Finance', icon: PieChart },
+  { id: 'journal', label: 'Journal', icon: FileText },
   { id: 'profile', label: 'Personalise', icon: User },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
@@ -49,10 +51,10 @@ export const VISIBLE_NAV = (state) =>
 export const DESTINATIONS = [
   { id: 'today', label: 'Today', icon: HomeIcon, primary: 'home', pages: ['home', 'calendar'] },
   { id: 'explore', label: 'Explore', icon: Radar, primary: 'explore', pages: ['explore', 'hair', 'skincare'] },
-  { id: 'organise', label: 'Organise', icon: ClipboardList, primary: 'organise', pages: ['organise', 'habits', 'study'] },
+  { id: 'organise', label: 'Organise', icon: ClipboardList, primary: 'organise', pages: ['organise', 'habits', 'study', 'finance'] },
   { id: 'ai', label: 'AI', icon: Sparkles, primary: 'ai', pages: ['ai', 'assistant'], module: 'ai' },
   { id: 'insights', label: 'Insights', icon: TrendingUp, primary: 'insights', pages: ['insights', 'goals'] },
-  { id: 'profile', label: 'Profile', icon: User, primary: 'settings', pages: ['profile', 'settings'] },
+  { id: 'profile', label: 'Profile', icon: User, primary: 'settings', pages: ['profile', 'settings', 'journal'] },
 ]
 
 // Which destination is the given page route part of? Defaults to Today so an

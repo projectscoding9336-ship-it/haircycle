@@ -415,6 +415,26 @@ export const deleteGoalUpdate = (state, goalId, updateId) => ({
   goals: state.goals.map((g) => (g.id === goalId ? { ...g, updates: g.updates.filter((u) => u.id !== updateId) } : g)),
 })
 
+// ---------------------------------------------------------------- finance
+// Local-only budgets and savings. No bank links, no APIs, no inferences.
+const financeList = (state, kind) => state.finance?.[kind] || []
+const financePatch = (state, kind, list) => ({
+  ...state,
+  finance: { ...(state.finance || {}), [kind]: list },
+})
+
+export const addFinanceEntry = (state, kind, entry) =>
+  financePatch(state, kind, [
+    ...financeList(state, kind),
+    { id: uid(), createdAt: new Date().toISOString(), ...entry },
+  ])
+
+export const updateFinanceEntry = (state, kind, entry) =>
+  financePatch(state, kind, financeList(state, kind).map((e) => (e.id === entry.id ? { ...e, ...entry } : e)))
+
+export const deleteFinanceEntry = (state, kind, id) =>
+  financePatch(state, kind, financeList(state, kind).filter((e) => e.id !== id))
+
 // ---------------------------------------------------------------- journal
 export const addJournal = (state, entry) => ({
   ...state,

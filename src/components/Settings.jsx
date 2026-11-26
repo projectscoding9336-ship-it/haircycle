@@ -343,6 +343,13 @@ export default function Settings() {
           >
             3D world on Explore
           </CheckRow>
+          <CheckRow
+            checked={s.universe3D !== false}
+            onChange={() => act(store, 'setSetting', { universe3D: s.universe3D === false })}
+            meta="Home opens as an interactive universe. Flat view remains one tap away."
+          >
+            3D Universe as home
+          </CheckRow>
         </div>
         <Field label="Motion" hint="Reduced motion removes the sliding and fading animations. System follows your device setting.">
           <Segmented

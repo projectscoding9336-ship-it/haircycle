@@ -60,6 +60,7 @@ function HeaderWidget() {
           <p className="greet-date">{formatDate(today, 'long')}</p>
         </div>
         <div className="row gap-sm">
+          <button type="button" className="btn btn-soft btn-sm" onClick={() => go('home')}>Universe view</button>
           <button type="button" className="btn-icon" onClick={() => setSearchOpen(true)} aria-label="Search your records">
             <Search size={17} />
           </button>

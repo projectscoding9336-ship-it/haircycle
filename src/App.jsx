@@ -4,6 +4,9 @@ import { useStore } from './store.jsx'
 import { Modal, useUI } from './components/ui.jsx'
 import Shell from './components/Shell.jsx'
 import Home from './components/Home.jsx'
+import UniverseHome from './components/UniverseHome.jsx'
+import Finance from './components/Finance.jsx'
+import Journal from './components/Journal.jsx'
 import Assistant from './components/Assistant.jsx'
 import CalendarPage from './components/CalendarPage.jsx'
 import HairCare from './components/HairCare.jsx'
@@ -26,6 +29,7 @@ import StudyItemForm from './components/forms/StudyItemForm.jsx'
 import GoalForm from './components/forms/GoalForm.jsx'
 import SessionForm from './components/forms/SessionForm.jsx'
 import JournalForm from './components/forms/JournalForm.jsx'
+import FinanceForm from './components/forms/FinanceForm.jsx'
 import HabitsQuick from './components/forms/HabitsQuick.jsx'
 import Timer from './components/Timer.jsx'
 import { dueReminders, markNotified, notifiedToday } from './lib/reminders.js'
@@ -33,7 +37,10 @@ import { storageAvailable } from './lib/persist.js'
 import { appearanceAttrs, applyAppearance } from './lib/appearance.js'
 
 const PAGES = {
-  home: Home,
+  home: UniverseHome,
+  'home-flat': Home,
+  finance: Finance,
+  journal: Journal,
   assistant: Assistant,
   calendar: CalendarPage,
   hair: HairCare,
@@ -240,6 +247,12 @@ export default function App() {
         )
       case 'onboarding':
         return <Onboarding onDone={closeModal} />
+      case 'finance':
+        return (
+          <M title={props.entry ? 'Edit entry' : 'Add entry'} onClose={closeModal}>
+            <FinanceForm {...props} />
+          </M>
+        )
       default:
         return null
     }
@@ -248,7 +261,12 @@ export default function App() {
   return (
     <AppCtx.Provider value={ctx}>
       <Shell>
-        <Page />
+        {/* Keep the Universe (and its single WebGL context) mounted on every
+            route; hide and pause it instead of unmounting. */}
+        <div style={route === 'home' ? undefined : { display: 'none' }}>
+          <UniverseHome paused={route !== 'home'} />
+        </div>
+        {route !== 'home' && <Page />}
       </Shell>
       {renderModal()}
     </AppCtx.Provider>

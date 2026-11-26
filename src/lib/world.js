@@ -18,14 +18,17 @@ export function shouldShow3D({ enabled = true, reducedMotion = false, hidden = f
 
 // Browser capability check. Kept here (not in the 3D module) so the decision
 // happens before the heavy chunk is requested. Never throws.
+let cachedWebgl = null
 export function webglAvailable() {
+  if (cachedWebgl !== null) return cachedWebgl
   if (typeof document === 'undefined') return false
   try {
     const canvas = document.createElement('canvas')
-    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+    cachedWebgl = !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
   } catch {
-    return false
+    cachedWebgl = false
   }
+  return cachedWebgl
 }
 
 // The same destinations, always available as accessible buttons.

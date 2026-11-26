@@ -230,6 +230,9 @@ export function defaultState() {
       // Optional Explore world. Additive setting: older profiles get this
       // default on load, with no migration or version bump needed.
       world3D: true,
+      // Immersive Universe is the home environment. Additive setting; older
+      // profiles get it on load and can switch to the flat dashboard anytime.
+      universe3D: true,
       sidebarCollapsed: false,
       displayName: '',
       washIntervalDays: 3,
@@ -247,6 +250,9 @@ export function defaultState() {
     habits: [],
     goals: [],
     study: { subjects: [], items: [], sessions: [] },
+    // Local-only, optional finance slice used by the Finance Planet. Additive:
+    // older profiles simply gain empty arrays on load, with no data migration.
+    finance: { budgets: [], savings: [] },
     ai: {
       enabled: true,
       assistantName: 'Lumi',
@@ -379,6 +385,10 @@ function ensureV2Shape(parsed) {
     subjects: Array.isArray(parsed.study?.subjects) ? parsed.study.subjects : [],
     items: Array.isArray(parsed.study?.items) ? parsed.study.items : [],
     sessions: Array.isArray(parsed.study?.sessions) ? parsed.study.sessions : [],
+  }
+  s.finance = {
+    budgets: Array.isArray(parsed.finance?.budgets) ? parsed.finance.budgets : [],
+    savings: Array.isArray(parsed.finance?.savings) ? parsed.finance.savings : [],
   }
   s.ai = {
     ...base.ai,
