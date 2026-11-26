@@ -43,6 +43,10 @@ in your browser (localStorage), no account, no backend.
   study items and goals with filters, quick-add and edit links into existing forms;
   the Insights hub shows wash cadence, habit consistency/streaks, study time and
   goal progress computed locally from your records (no uploads, no invented numbers).
+- **Explore 3D world (Phase 5)** — an optional little 3D island map of the six
+  destinations, dynamically imported only from the Explore page. It pauses in
+  background tabs, is skipped when reduced motion is on or WebGL is unavailable,
+  and always has a complete 2D map of real navigation buttons.
 
 ---
 
@@ -66,7 +70,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 222 tests (221 pass, 1 opt-in skip)
+node --test                 # full suite: 226 tests (225 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.

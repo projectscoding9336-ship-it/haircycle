@@ -862,3 +862,41 @@ a { color: var(--accent-strong); }
 }
 .org-check.on { background: var(--sage-ink); border-color: var(--sage-ink); color: var(--on-sage); }
 .org-kind { color: var(--accent-strong); }
+
+/* ---------------- Explore world (Phase 5) ---------------- */
+.world-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 700px) { .world-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.world-card {
+  display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px;
+  text-align: left; color: var(--ink); background: var(--card-soft);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.world-card:hover { border-color: var(--accent); background: var(--accent-softer); }
+.world-card-icon {
+  width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
+  display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong);
+}
+.world-card.sky .world-card-icon { background: color-mix(in srgb, var(--sky) 24%, var(--card)); color: var(--sky-ink); }
+.world-card.sage .world-card-icon { background: color-mix(in srgb, var(--sage) 24%, var(--card)); color: var(--sage-ink); }
+.world-card.rose .world-card-icon { background: color-mix(in srgb, var(--rose) 24%, var(--card)); color: var(--rose-ink); }
+.world-card.plum .world-card-icon { background: color-mix(in srgb, var(--plum) 24%, var(--card)); color: var(--plum-ink); }
+.world-card.gold .world-card-icon { background: color-mix(in srgb, var(--gold) 24%, var(--card)); color: var(--gold-ink); }
+.world-card-text { display: flex; flex-direction: column; min-width: 0; }
+.world-card-text strong { font-size: 0.92rem; }
+.world-grid-compact .world-card { min-height: 56px; padding: 8px 10px; }
+.world-grid-compact .world-card-icon { width: 34px; height: 34px; border-radius: 10px; }
+.world-canvas-wrap {
+  height: 380px; width: 100%; overflow: hidden; border-radius: var(--radius-sm);
+  background: linear-gradient(160deg, var(--accent-softer), var(--card));
+}
+.world-canvas { width: 100%; height: 100%; }
+.world-3d-label {
+  background: var(--card); color: var(--accent-strong); border: 1px solid var(--line);
+  border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700;
+  white-space: nowrap; cursor: pointer; font-family: inherit;
+}
+.world-loading {
+  min-height: 380px; display: grid; place-items: center; color: var(--muted);
+  background: var(--accent-softer); border-radius: var(--radius-sm);
+}
+@media (max-width: 480px) { .world-canvas-wrap { height: 320px; } }

@@ -227,6 +227,9 @@ export function defaultState() {
       // become DOM attributes). 'system' = follow the OS setting.
       fontScale: 'standard',
       reducedMotion: 'system',
+      // Optional Explore world. Additive setting: older profiles get this
+      // default on load, with no migration or version bump needed.
+      world3D: true,
       sidebarCollapsed: false,
       displayName: '',
       washIntervalDays: 3,

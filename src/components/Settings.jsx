@@ -335,6 +335,15 @@ export default function Settings() {
             ariaLabel="Text size"
           />
         </Field>
+        <div className="mt-sm">
+          <CheckRow
+            checked={s.world3D !== false}
+            onChange={() => act(store, 'setSetting', { world3D: s.world3D === false })}
+            meta="Only loads on the Explore page. Reduced motion always shows the calm 2D map."
+          >
+            3D world on Explore
+          </CheckRow>
+        </div>
         <Field label="Motion" hint="Reduced motion removes the sliding and fading animations. System follows your device setting.">
           <Segmented
             options={[
