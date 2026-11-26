@@ -208,7 +208,16 @@ export default function Assistant() {
   const [tab, setTab] = useState('chat')
   const [conversationId, setConversationId] = useState(() => `chat-${uid()}`)
   const [ephemeral, setEphemeral] = useState([])
-  const [input, setInput] = useState('')
+  // A suggestion from the AI hub arrives as #/assistant?prompt=... so it can
+  // be reviewed and edited in the composer before the user sends anything.
+  const [input, setInput] = useState(() => {
+    try {
+      const query = (window.location.hash.split('?')[1] || '')
+      return new URLSearchParams(query).get('prompt') || ''
+    } catch {
+      return ''
+    }
+  })
   const [sending, setSending] = useState(false)
   const [streamText, setStreamText] = useState('')
   const [error, setError] = useState(null)

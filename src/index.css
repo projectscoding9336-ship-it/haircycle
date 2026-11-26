@@ -900,3 +900,15 @@ a { color: var(--accent-strong); }
   background: var(--accent-softer); border-radius: var(--radius-sm);
 }
 @media (max-width: 480px) { .world-canvas-wrap { height: 320px; } }
+
+/* ---------------- AI hub (Phase 6) ---------------- */
+.ai-suggest {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  width: 100%; text-align: left; padding: 12px 14px; min-height: 56px;
+  background: var(--card-soft); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); color: var(--ink);
+}
+.ai-suggest:hover { border-color: var(--accent); background: var(--accent-softer); }
+.ai-suggest-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; }
+.ai-suggest strong { font-size: 0.9rem; overflow-wrap: anywhere; }
+.ai-suggest-cta { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-strong); font-weight: 700; font-size: 0.82rem; }

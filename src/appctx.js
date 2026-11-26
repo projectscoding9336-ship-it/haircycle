@@ -21,6 +21,7 @@ export function useApp() {
 export const NAV = [
   { id: 'home', label: 'Home', icon: HomeIcon },
   { id: 'explore', label: 'Explore world', icon: Radar },
+  { id: 'ai', label: 'AI hub', icon: Sparkles, module: 'ai' },
   { id: 'assistant', label: 'Assistant', icon: Sparkles, module: 'ai' },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
   { id: 'hair', label: 'Hair Care', icon: Droplets },
@@ -49,7 +50,7 @@ export const DESTINATIONS = [
   { id: 'today', label: 'Today', icon: HomeIcon, primary: 'home', pages: ['home', 'calendar'] },
   { id: 'explore', label: 'Explore', icon: Radar, primary: 'explore', pages: ['explore', 'hair', 'skincare'] },
   { id: 'organise', label: 'Organise', icon: ClipboardList, primary: 'organise', pages: ['organise', 'habits', 'study'] },
-  { id: 'ai', label: 'AI', icon: Sparkles, primary: 'assistant', pages: ['assistant'], module: 'ai' },
+  { id: 'ai', label: 'AI', icon: Sparkles, primary: 'ai', pages: ['ai', 'assistant'], module: 'ai' },
   { id: 'insights', label: 'Insights', icon: TrendingUp, primary: 'insights', pages: ['insights', 'goals'] },
   { id: 'profile', label: 'Profile', icon: User, primary: 'settings', pages: ['profile', 'settings'] },
 ]

@@ -47,6 +47,10 @@ in your browser (localStorage), no account, no backend.
   destinations, dynamically imported only from the Explore page. It pauses in
   background tabs, is skipped when reduced motion is on or WebGL is unavailable,
   and always has a complete 2D map of real navigation buttons.
+- **AI hub (Phase 6)** — the AI destination shows honest provider status and
+  ready-to-send questions built locally from your own findings. Nothing is sent
+  until you review it in the chat composer; the assistant can be switched off
+  from the hub, and module permissions still apply.
 
 ---
 
@@ -70,7 +74,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 226 tests (225 pass, 1 opt-in skip)
+node --test                 # full suite: 231 tests (230 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.
