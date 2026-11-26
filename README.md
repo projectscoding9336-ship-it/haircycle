@@ -51,6 +51,10 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Reminders Centre** — one honest place for every reminder you configured
+  (routines, habits, study deadlines, washes, sunscreen). Shows what is due now,
+  lets you silence an item for today, request system notices and send a local
+  test. No push service, no background delivery, no tracking.
 - **Premium 3D Digital Universe (new Phase 5)** — the **home page itself** is an
   explorable lavender/midnight world with eight interactive destinations
   (Personal Space, Knowledge, Wellness, Productivity, Finance, Memory, AI and
@@ -84,7 +88,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 237 tests (236 pass, 1 opt-in skip)
+node --test                 # full suite: 241 tests (240 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.

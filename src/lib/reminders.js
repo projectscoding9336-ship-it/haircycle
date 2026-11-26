@@ -66,6 +66,53 @@ export function dueReminders(state, now = new Date()) {
   return out.slice(0, 5)
 }
 
+// Everything that can produce a reminder, shown honestly in the Reminders
+// Centre. Pure function: no storage, no side effects, no invented reminders.
+export function configuredReminders(state, today = todayISO()) {
+  const out = []
+  const r = state.settings.reminders || {}
+  if (state.settings.nextWashDate) {
+    out.push({
+      id: 'cfg:wash', kind: 'wash', title: 'Planned wash',
+      detail: state.settings.nextWashDate,
+      time: '', route: 'hair',
+    })
+  }
+  for (const routine of state.routines || []) {
+    for (const s of routine.steps || []) {
+      if (!s.reminder || !s.time) continue
+      out.push({
+        id: `cfg:step:${s.id}`, kind: 'routine', title: `${routine.name}: ${s.title}`,
+        detail: 'Only on days this routine applies',
+        time: s.time,
+        route: String(routine.category || '').startsWith('skin') ? 'skincare' : 'hair',
+      })
+    }
+  }
+  for (const h of state.habits || []) {
+    if (!h.reminder?.on) continue
+    out.push({
+      id: `cfg:habit:${h.id}`, kind: 'habit', title: `Habit: ${h.name}`,
+      detail: h.archived || h.paused ? 'Paused / archived — no reminders' : 'On scheduled days until done',
+      time: h.reminder.time || '20:00', route: 'habits',
+    })
+  }
+  for (const i of state.study?.items || []) {
+    if (i.done || !i.dueDate) continue
+    out.push({
+      id: `cfg:study:${i.id}`, kind: 'study', title: `Deadline: ${i.title}`,
+      detail: i.dueDate, time: '', route: 'study',
+    })
+  }
+  if (r.sunscreen && r.sunscreenTime) {
+    out.push({
+      id: 'cfg:sunscreen', kind: 'skincare', title: 'Sunscreen',
+      detail: 'Morning skincare routine', time: r.sunscreenTime, route: 'skincare',
+    })
+  }
+  return out
+}
+
 export function notifiedToday(id) {
   try {
     const raw = localStorage.getItem(NOTIFIED_KEY)

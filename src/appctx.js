@@ -2,7 +2,7 @@
 // Kept separate from store.jsx to avoid circular imports.
 import { createContext, useContext } from 'react'
 import {
-  BookOpen, CalendarDays, ClipboardList, Droplets, FileText, Flower2, Home as HomeIcon,
+  BellRing, BookOpen, CalendarDays, ClipboardList, Droplets, FileText, Flower2, Home as HomeIcon,
   PieChart, Radar, Repeat, Settings, Sparkles, Target, TrendingUp, User,
 } from './components/icons.jsx'
 
@@ -24,6 +24,7 @@ export const NAV = [
   { id: 'ai', label: 'AI hub', icon: Sparkles, module: 'ai' },
   { id: 'assistant', label: 'Assistant', icon: Sparkles, module: 'ai' },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+  { id: 'reminders', label: 'Reminders', icon: BellRing },
   { id: 'hair', label: 'Hair Care', icon: Droplets },
   { id: 'skincare', label: 'Skincare', icon: Flower2, module: 'skincare' },
   { id: 'study', label: 'Study Planner', icon: BookOpen, module: 'study' },
@@ -49,7 +50,7 @@ export const VISIBLE_NAV = (state) =>
 // NOT a page rewrite: clicking a destination opens the primary page below,
 // and its other pages appear as sub-items in the sidebar / More sheet.
 export const DESTINATIONS = [
-  { id: 'today', label: 'Today', icon: HomeIcon, primary: 'home', pages: ['home', 'calendar'] },
+  { id: 'today', label: 'Today', icon: HomeIcon, primary: 'home', pages: ['home', 'calendar', 'reminders'] },
   { id: 'explore', label: 'Explore', icon: Radar, primary: 'explore', pages: ['explore', 'hair', 'skincare'] },
   { id: 'organise', label: 'Organise', icon: ClipboardList, primary: 'organise', pages: ['organise', 'habits', 'study', 'finance'] },
   { id: 'ai', label: 'AI', icon: Sparkles, primary: 'ai', pages: ['ai', 'assistant'], module: 'ai' },

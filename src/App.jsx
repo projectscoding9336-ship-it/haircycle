@@ -7,6 +7,7 @@ import Home from './components/Home.jsx'
 import UniverseHome from './components/UniverseHome.jsx'
 import Finance from './components/Finance.jsx'
 import Journal from './components/Journal.jsx'
+import Reminders from './components/Reminders.jsx'
 import Assistant from './components/Assistant.jsx'
 import CalendarPage from './components/CalendarPage.jsx'
 import HairCare from './components/HairCare.jsx'
@@ -41,6 +42,7 @@ const PAGES = {
   'home-flat': Home,
   finance: Finance,
   journal: Journal,
+  reminders: Reminders,
   assistant: Assistant,
   calendar: CalendarPage,
   hair: HairCare,
