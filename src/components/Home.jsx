@@ -60,7 +60,10 @@ function HeaderWidget() {
           <p className="greet-date">{formatDate(today, 'long')}</p>
         </div>
         <div className="row gap-sm">
-          <button type="button" className="btn btn-soft btn-sm" onClick={() => go('home')}>Universe view</button>
+          <button type="button" className="btn btn-soft btn-sm" onClick={() => go('universe')}>Universe view</button>
+          <button type="button" className="home-avatar" onClick={() => go('profile')} aria-label="Open your profile" title="Your profile">
+            {(store.state.settings.displayName || 'F').trim().charAt(0).toUpperCase()}
+          </button>
           <button type="button" className="btn-icon" onClick={() => setSearchOpen(true)} aria-label="Search your records">
             <Search size={17} />
           </button>
@@ -179,10 +182,11 @@ function ProgressWidget() {
       <Progress value={p.done} max={Math.max(1, p.total)} />
       <p className="progress-msg">{progressMessage(p)}</p>
       <div className="quick-chips mt-sm">
-        <Chip onClick={() => openModal('task')}><Plus size={14} /> Task</Chip>
-        <Chip onClick={() => { go('hair'); openModal('wash') }}><Droplets size={14} /> Log wash</Chip>
-        <Chip onClick={() => openModal('timer')}><TimerIcon size={14} /> Focus</Chip>
+        <Chip onClick={() => openModal('task')}><Plus size={14} /> Add task</Chip>
+        <Chip onClick={() => openModal('timer')}><TimerIcon size={14} /> Start focus</Chip>
+        <Chip onClick={() => go('calendar')}><Clock size={14} /> Calendar</Chip>
         <Chip onClick={() => openModal('journal')}><FileText size={14} /> Journal</Chip>
+        <Chip onClick={() => go('universe')}><Sparkles size={14} /> Explore Universe</Chip>
       </div>
     </Card>
   )
@@ -561,6 +565,21 @@ function SkinWidget() {
   )
 }
 
+// A brand-new journal should not feel empty. These are real, working actions —
+// no pretend data is ever inserted into the user's records.
+function SetupWidget() {
+  const { go, openModal } = useApp()
+  return (
+    <Card className="widget setup-widget" title="Make this space yours" sub="Three small starts — skip any you don't want.">
+      <div className="setup-list">
+        <button type="button" onClick={() => openModal('task')}><CheckSquare size={16} /> Add one task for today <ArrowRight size={14} /></button>
+        <button type="button" onClick={() => go('habits')}><Check size={16} /> Create a gentle habit <ArrowRight size={14} /></button>
+        <button type="button" onClick={() => go('profile')}><Sparkles size={16} /> Personalise your profile <ArrowRight size={14} /></button>
+      </div>
+    </Card>
+  )
+}
+
 const WIDGETS = {
   greeting: HeaderWidget,
   progress: ProgressWidget,
@@ -581,6 +600,13 @@ export default function Home() {
   const [customOpen, setCustomOpen] = useState(false)
   const widgets = store.state.settings.widgets.filter((w) => w.on && WIDGETS[w.id])
   const skinOn = store.state.settings.modules.skincare !== false
+  const isFresh = [
+    store.state.tasks.length,
+    store.state.habits.length,
+    store.state.goals.length,
+    store.state.washes.length,
+    store.state.study.items.length,
+  ].every((n) => n === 0)
 
   const toggleWidget = (id) => {
     const cur = store.state.settings.widgets
@@ -593,6 +619,7 @@ export default function Home() {
     <div className="page home">
       <h1 className="page-title sr-only">Home</h1>
       <ShortcutsWidget />
+      {isFresh && <SetupWidget />}
       <div className="widget-grid">
         {widgets
           .filter((w) => (w.id === 'skin' ? skinOn : true))

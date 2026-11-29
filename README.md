@@ -51,6 +51,10 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Phase 2 home** — the Today dashboard is the default home again; the 3D
+  Universe is now an optional destination reached by an "Explore Universe"
+  action. The dashboard has a profile avatar, all daily quick actions, and
+  friendly setup suggestions for a brand-new journal (real actions only).
 - **Phase 1 foundation** — compact five-tab mobile navigation (Home, Planner,
   prominent central **Add**, Progress, Profile), subject colour tokens
   (strawberry / lavender / lilac / mint / peach / warm gold), a visible Backup
@@ -92,7 +96,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 245 tests (244 pass, 1 opt-in skip)
+node --test                 # full suite: 249 tests (248 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.

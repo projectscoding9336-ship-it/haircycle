@@ -38,8 +38,10 @@ import { storageAvailable } from './lib/persist.js'
 import { appearanceAttrs, applyAppearance } from './lib/appearance.js'
 
 const PAGES = {
-  home: UniverseHome,
-  'home-flat': Home,
+  home: Home,
+  // The Universe is an optional experience, never a blocker to normal use.
+  universe: UniverseHome,
+  'home-flat': Home, // kept so older links keep working
   finance: Finance,
   journal: Journal,
   reminders: Reminders,
@@ -265,10 +267,10 @@ export default function App() {
       <Shell>
         {/* Keep the Universe (and its single WebGL context) mounted on every
             route; hide and pause it instead of unmounting. */}
-        <div style={route === 'home' ? undefined : { display: 'none' }}>
-          <UniverseHome paused={route !== 'home'} />
+        <div style={route === 'universe' ? undefined : { display: 'none' }}>
+          <UniverseHome paused={route !== 'universe'} />
         </div>
-        {route !== 'home' && <Page />}
+        {route !== 'universe' && <Page />}
       </Shell>
       {renderModal()}
     </AppCtx.Provider>
