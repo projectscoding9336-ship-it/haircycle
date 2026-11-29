@@ -3,9 +3,9 @@
 import { createContext, useContext } from 'react'
 import {
   BellRing, BookOpen, CalendarDays, ClipboardList, Droplets, FileText, Flower2, Home as HomeIcon,
-  PieChart, Radar, Repeat, Settings, Sparkles, Target, TrendingUp, User,
+  PieChart, Plus, Radar, Repeat, Settings, Sparkles, Target, TrendingUp, User,
 } from './components/icons.jsx'
-
+import { MOBILE_TAB_DEFS, tabForRoute } from './lib/navigation.js'
 
 export const AppCtx = createContext(null)
 
@@ -64,6 +64,21 @@ export const DESTINATIONS = [
 export function destinationForRoute(route) {
   return DESTINATIONS.find((d) => d.pages.includes(route))?.id || 'today'
 }
+
+// ---------------------------------------------------------------- mobile tabs
+// Five compact tabs. "Add" is an action, not a page — it opens the quick-add
+// sheet. Rules live in lib/navigation.js (pure, testable); icons are attached
+// here where Lucide is available.
+const TAB_ICONS = {
+  home: HomeIcon,
+  planner: CalendarDays,
+  add: Plus,
+  progress: TrendingUp,
+  profile: User,
+}
+
+export const MOBILE_TABS = MOBILE_TAB_DEFS.map((t) => ({ ...t, icon: TAB_ICONS[t.id] }))
+export { tabForRoute }
 
 // Module switches still work: hiding a module hides its whole destination.
 export const VISIBLE_DESTINATIONS = (state) =>

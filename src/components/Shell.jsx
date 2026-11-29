@@ -1,7 +1,7 @@
 // App shell: collapsible desktop sidebar, mobile top bar + bottom navigation,
 // "More" sheet, and the global quick-add menu.
 import { useMemo, useState } from 'react'
-import { destinationForRoute, useApp, VISIBLE_DESTINATIONS, VISIBLE_NAV } from '../appctx.js'
+import { destinationForRoute, MOBILE_TABS, tabForRoute, useApp, VISIBLE_DESTINATIONS, VISIBLE_NAV } from '../appctx.js'
 import { useStore } from '../store.jsx'
 import { act } from '../lib/act-helper.js'
 import { Modal, SkipLink } from './ui.jsx'
@@ -57,8 +57,7 @@ export default function Shell({ children }) {
     setMoreOpen(false)
   }
 
-  const mobilePrimary = nav.filter((n) => ['home', 'calendar', 'hair'].includes(n.id))
-  const moreActive = !['home', 'calendar', 'hair'].includes(route)
+  const activeTab = tabForRoute(route)
 
   return (
     <div className={`shell ${collapsed ? 'collapsed' : ''}`}>
@@ -136,6 +135,9 @@ export default function Shell({ children }) {
           <span className="brand-name">HairCycle Life</span>
         </div>
         <div className="topbar-actions">
+          <button type="button" className="btn ghost topbar-all" onClick={() => setMoreOpen(true)} aria-label="All sections" title="All sections">
+            <Icon icon={Menu} size={18} />
+          </button>
           <ThemeToggle compact />
           <button type="button" className="btn btn-primary topbar-cta" onClick={() => setQuickOpen(true)}>
             <Icon icon={Plus} size={19} />
@@ -162,22 +164,29 @@ export default function Shell({ children }) {
 
       {/* ---------- mobile bottom nav ---------- */}
       <nav className="tabbar" aria-label="Main navigation">
-        {mobilePrimary.map((n) => (
-          <button
-            key={n.id}
-            type="button"
-            className={`tab ${route === n.id ? 'on' : ''}`}
-            onClick={() => onNav(n.id)}
-            aria-current={route === n.id ? 'page' : undefined}
-          >
-            <span className="tab-icon" aria-hidden="true"><Icon icon={n.icon} size={19} /></span>
-            <span className="tab-label">{n.label}</span>
-          </button>
-        ))}
-        <button type="button" className={`tab ${moreActive || moreOpen ? 'on' : ''}`} onClick={() => setMoreOpen(true)}>
-          <span className="tab-icon" aria-hidden="true"><Icon icon={Menu} size={19} /></span>
-          <span className="tab-label">More</span>
-        </button>
+        {MOBILE_TABS.map((t) => {
+          if (t.action === 'quick-add') {
+            return (
+              <button key={t.id} type="button" className="tab tab-add" onClick={() => setQuickOpen(true)} aria-label="Quick add">
+                <span className="tab-add-circle" aria-hidden="true"><Icon icon={Plus} size={24} /></span>
+                <span className="tab-label">{t.label}</span>
+              </button>
+            )
+          }
+          const active = activeTab === t.id
+          return (
+            <button
+              key={t.id}
+              type="button"
+              className={`tab ${active ? 'on' : ''}`}
+              onClick={() => onNav(t.route)}
+              aria-current={active ? 'page' : undefined}
+            >
+              <span className="tab-icon" aria-hidden="true"><Icon icon={t.icon} size={19} /></span>
+              <span className="tab-label">{t.label}</span>
+            </button>
+          )
+        })}
       </nav>
 
       {/* ---------- More sheet ---------- */}

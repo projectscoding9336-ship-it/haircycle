@@ -56,6 +56,29 @@
   --space-5: 20px;
   --space-6: 24px;
   --font-scale: 1;
+
+  /* --- subject identities (Phase 1 foundation) -------------------------
+     Additive twins of the pastel tokens above. Modules can adopt one accent
+     without changing the global design language. The "-ink" variants are
+     darkened for readable text and icons in the light theme. */
+  --strawberry: #f4b8c6;
+  --strawberry-soft: #fff0f4;
+  --strawberry-ink: #a85567;
+  --lavender: #b9a6e8;
+  --lavender-soft: #f2edff;
+  --lavender-ink: #6f5fa8;
+  --lilac: #c7b6e6;
+  --lilac-soft: #f5f1ff;
+  --lilac-ink: #7a63b3;
+  --mint: #a8d6bd;
+  --mint-soft: #ecf8f1;
+  --mint-ink: #3f7d5d;
+  --peach: #f6c9a8;
+  --peach-soft: #fff3e9;
+  --peach-ink: #a56a3c;
+  --gold-warm: #ecd08c;
+  --gold-warm-soft: #fdf6e2;
+  --gold-warm-ink: #86631e;
 }
 
 [data-theme='dark'] {
@@ -90,6 +113,19 @@
   --on-danger: #17151f;
   --primary-from: var(--accent);
   --primary-to: var(--accent-strong);
+  /* Subject identities in dark theme: soft surfaces, light ink. */
+  --strawberry-soft: #3a2830;
+  --strawberry-ink: #f0b6c4;
+  --lavender-soft: #2e2947;
+  --lavender-ink: #cbbbf2;
+  --lilac-soft: #2f2a49;
+  --lilac-ink: #d3c2f3;
+  --mint-soft: #22382f;
+  --mint-ink: #a8d6bd;
+  --peach-soft: #3a2d24;
+  --peach-ink: #f3c19d;
+  --gold-warm-soft: #38311f;
+  --gold-warm-ink: #ecd08c;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 -10px 40px rgba(0, 0, 0, 0.5);
   --focus-ring: 0 0 0 3px rgba(161, 138, 212, 0.45);
@@ -204,7 +240,7 @@ a { color: var(--accent-strong); }
 /* bottom nav (mobile) */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   background: color-mix(in srgb, var(--card) 92%, transparent);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
@@ -215,6 +251,17 @@ a { color: var(--accent-strong); }
 .tab-label { font-size: 0.66rem; font-weight: 600; }
 .tab.on { color: var(--accent-strong); background: var(--accent-softer); }
 .tab.on .tab-icon { filter: none; }
+/* Prominent central Add button */
+.tab-add { position: relative; justify-content: flex-start; }
+.tab-add-circle {
+  width: 48px; height: 48px; margin-top: -18px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--on-accent);
+  background: linear-gradient(135deg, var(--primary-from), var(--primary-to));
+  border: 4px solid var(--card);
+  box-shadow: 0 6px 18px rgba(111, 95, 168, 0.4);
+}
+.tab-add:active .tab-add-circle { transform: scale(0.94); }
+.topbar-all { padding: 6px 9px; min-height: 40px; }
 
 /* sidebar (desktop only, hidden on mobile) */
 .sidebar { display: none; }

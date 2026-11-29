@@ -4,7 +4,9 @@ import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { act } from '../lib/act-helper.js'
 import { Btn, Card, EmptyState, Field, TextInput, useUI } from './ui.jsx'
-import { Icon, User } from './icons.jsx'
+import { Download, Icon, User } from './icons.jsx'
+import { exportJSON } from '../lib/persist.js'
+import { todayISO } from '../lib/dates.js'
 
 export default function Profile() {
   const store = useStore()
@@ -18,6 +20,19 @@ export default function Profile() {
   const examples =
     store.state.products.filter((p) => p.isExample === true).length +
     store.state.routines.filter((r) => r.isExample === true).length
+
+  const downloadBackup = () => {
+    const blob = new Blob([exportJSON(store.state)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `haircycle-life-backup-${todayISO()}.json`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+    toast('Backup downloaded — keep this file somewhere safe')
+  }
 
   const removeExamples = async () => {
     const ok = await confirm({
@@ -51,7 +66,8 @@ export default function Profile() {
           />
         </Field>
         <div className="row gap wrap mt-sm">
-          <Btn variant="soft" size="sm" onClick={() => openModal('onboarding')}>Replay welcome</Btn>
+          <Btn variant="soft" size="sm" onClick={downloadBackup}><Download size={14} /> Backup</Btn>
+          <Btn variant="ghost" size="sm" onClick={() => openModal('onboarding')}>Replay welcome</Btn>
           <Btn variant="ghost" size="sm" onClick={() => go('settings')}>All settings</Btn>
         </div>
       </Card>
