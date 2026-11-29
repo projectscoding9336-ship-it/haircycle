@@ -5,7 +5,8 @@ import { useStore } from '../store.jsx'
 import { useUI, Btn, Field, Select } from './ui.jsx'
 import { act } from '../lib/act-helper.js'
 import { todayISO, nowHHMM } from '../lib/dates.js'
-import { Pause, Play, RotateCcw } from './icons.jsx'
+import { Clock, Pause, Play, RotateCcw } from './icons.jsx'
+import { ArtStudent } from './Art.jsx'
 
 const TIMER_KEY = 'haircycle:timer:v1'
 
@@ -77,11 +78,25 @@ export default function Timer({ compact = false, onSaved }) {
   const { elapsedMs, running, start, pause, reset, startedLabel } = useTimerState()
   const [subjectId, setSubjectId] = useState('')
   const [note, setNote] = useState('')
+  const [mode, setMode] = useState('focus') // focus | short | long
+  const [targetMin, setTargetMin] = useState(25)
+  const reached = elapsedMs >= targetMin * 60000
 
   const subjects = store.state.study.subjects
   const minutes = Math.round(elapsedMs / 60000)
 
+  const changeMode = (next, minutes) => {
+    if (running) pause()
+    setMode(next)
+    setTargetMin(minutes)
+    reset()
+  }
+
   const save = () => {
+    if (mode !== 'focus') {
+      toast('Breaks are not logged as study time. Switch to Focus to save a session.', { tone: 'info' })
+      return
+    }
     if (running) pause()
     if (minutes < 1) {
       toast('Session under 1 minute — nothing logged.', { tone: 'info' })
@@ -116,6 +131,34 @@ export default function Timer({ compact = false, onSaved }) {
 
   return (
     <div className={`timer ${compact ? 'timer-compact' : ''}`}>
+      {!compact && (
+        <div className="timer-hero">
+          <ArtStudent size={104} />
+          <div>
+            <span className="holo-eyebrow">{mode === 'focus' ? 'Focus session' : mode === 'short' ? 'Short break' : 'Long break'}</span>
+            <p className="muted-sm">Target {targetMin} min · {reached ? 'target reached — save when ready' : 'one step at a time'}</p>
+          </div>
+        </div>
+      )}
+      {!compact && (
+        <div className="row gap wrap" aria-label="Timer mode">
+          <Btn variant={mode === 'focus' ? 'primary' : 'ghost'} size="sm" onClick={() => changeMode('focus', mode === 'focus' ? targetMin : 25)}>Focus</Btn>
+          <Btn variant={mode === 'short' ? 'primary' : 'ghost'} size="sm" onClick={() => changeMode('short', 5)}>Short break · 5m</Btn>
+          <Btn variant={mode === 'long' ? 'primary' : 'ghost'} size="sm" onClick={() => changeMode('long', 15)}>Long break · 15m</Btn>
+          <label className="row gap-sm timer-duration">
+            <Clock size={14} aria-hidden="true" />
+            <span className="muted-sm">Focus minutes</span>
+            <select
+              className="input select"
+              aria-label="Focus duration in minutes"
+              value={mode === 'focus' ? targetMin : 25}
+              onChange={(e) => changeMode('focus', Number(e.target.value))}
+            >
+              {[15, 25, 45, 60].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
       <div className="timer-clock" aria-live="off">
         {formatClock(elapsedMs)}
       </div>
@@ -132,7 +175,7 @@ export default function Timer({ compact = false, onSaved }) {
         <Btn variant="ghost" onClick={askReset} disabled={elapsedMs === 0 && !running}>
           <RotateCcw size={16} /> Reset
         </Btn>
-        <Btn variant="soft" onClick={save} disabled={elapsedMs === 0}>
+        <Btn variant="soft" onClick={save} disabled={elapsedMs === 0 || mode !== 'focus'}>
           Save session
         </Btn>
       </div>

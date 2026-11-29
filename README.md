@@ -51,6 +51,12 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Phase 3 subject modules** — Skincare has a strawberry home with real
+  weekly routine bars plus weekly/monthly progress; Study has an original
+  illustrated student character, a daily goal, subject breakdown and a focus
+  timer with custom duration and short/long breaks (breaks are never logged as
+  study time); Hair Care, Habits and Goals have gentle colour identities and
+  honest, real-record milestones. No medical scores or invented progress.
 - **Phase 2 home** — the Today dashboard is the default home again; the 3D
   Universe is now an optional destination reached by an "Explore Universe"
   action. The dashboard has a profile avatar, all daily quick actions, and
@@ -96,7 +102,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 249 tests (248 pass, 1 opt-in skip)
+node --test                 # full suite: 254 tests (253 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.

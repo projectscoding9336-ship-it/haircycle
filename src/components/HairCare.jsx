@@ -184,7 +184,7 @@ export default function HairCare() {
   const today = todayISO()
 
   return (
-    <div className="page">
+    <div className="page subject-hair-page">
       <header className="page-head">
         <div>
           <h1 className="page-title">Hair Care</h1>

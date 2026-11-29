@@ -192,7 +192,7 @@ export default function Habits() {
   const bestStreak = Math.max(0, ...active.map((h) => habitStreak(h, today)))
 
   return (
-    <div className="page">
+    <div className="page subject-habits-page">
       <header className="page-head">
         <div>
           <h1 className="page-title">Habits</h1>

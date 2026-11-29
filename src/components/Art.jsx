@@ -98,6 +98,58 @@ export function ArtStudy({ size = 160 }) {
   )
 }
 
+/** Strawberry — the skincare module's own visual identity. */
+export function ArtStrawberry({ size = 120 }) {
+  return (
+    <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true" style={{ maxWidth: '100%', height: 'auto' }}>
+      <ellipse cx="60" cy="108" rx="34" ry="6" fill="var(--strawberry-soft)" />
+      <path d="M60 30 C40 30 26 46 26 64 C26 84 44 102 60 108 C76 102 94 84 94 64 C94 46 80 30 60 30 Z" fill="var(--strawberry)" stroke="var(--strawberry-ink)" strokeWidth="2" />
+      <path d="M60 30 L60 14 M60 22 Q46 10 38 20 Q52 26 60 22 M60 22 Q74 10 82 20 Q68 26 60 22" fill="var(--mint)" stroke="var(--mint-ink)" strokeWidth="1.5" strokeLinejoin="round" />
+      <g fill="var(--strawberry-soft)" opacity="0.9">
+        <ellipse cx="44" cy="56" rx="2.6" ry="4" transform="rotate(-20 44 56)" />
+        <ellipse cx="76" cy="52" rx="2.6" ry="4" transform="rotate(20 76 52)" />
+        <ellipse cx="60" cy="74" rx="2.6" ry="4" />
+        <ellipse cx="46" cy="88" rx="2.4" ry="3.6" transform="rotate(-15 46 88)" />
+        <ellipse cx="74" cy="86" rx="2.4" ry="3.6" transform="rotate(15 74 86)" />
+      </g>
+      <circle cx="30" cy="34" r="3" fill="var(--gold-warm)" opacity="0.7" />
+      <circle cx="96" cy="92" r="2.5" fill="var(--rose)" opacity="0.6" />
+    </svg>
+  )
+}
+
+/** Original anime-inspired student character for the study module / timer. */
+export function ArtStudent({ size = 150 }) {
+  return (
+    <svg viewBox="0 0 150 150" width={size} height={size} aria-hidden="true" style={{ maxWidth: '100%', height: 'auto' }}>
+      <ellipse cx="75" cy="140" rx="50" ry="7" fill="var(--lavender-soft)" />
+      {/* desk */}
+      <rect x="22" y="112" width="106" height="10" rx="5" fill="var(--lavender)" />
+      <rect x="34" y="122" width="6" height="16" rx="3" fill="var(--lavender-ink)" opacity="0.6" />
+      <rect x="110" y="122" width="6" height="16" rx="3" fill="var(--lavender-ink)" opacity="0.6" />
+      {/* book */}
+      <path d="M52 112 Q65 104 75 112 Q85 104 98 112 L98 111 Q85 103 75 111 Q65 103 52 111 Z" fill="var(--cream, var(--card))" stroke="var(--lavender-ink)" strokeWidth="1.5" />
+      {/* body */}
+      <path d="M48 112 Q46 84 75 84 Q104 84 102 112 Z" fill="var(--card)" stroke="var(--lavender-ink)" strokeWidth="2" />
+      <path d="M64 90 L75 100 L86 90" stroke="var(--lavender)" strokeWidth="3" fill="none" strokeLinecap="round" />
+      {/* head */}
+      <circle cx="75" cy="60" r="27" fill="#ffe8d6" stroke="var(--lavender-ink)" strokeWidth="2" />
+      <path d="M48 58 Q48 28 75 28 Q102 28 102 58 Q94 46 75 46 Q56 46 48 58 Z" fill="var(--lavender-ink)" />
+      <path d="M46 56 Q42 78 52 92 Q50 68 56 58 Z M104 56 Q108 78 98 92 Q100 68 94 58 Z" fill="var(--lavender-ink)" />
+      {/* face */}
+      <circle cx="66" cy="62" r="2.6" fill="var(--ink)" />
+      <circle cx="84" cy="62" r="2.6" fill="var(--ink)" />
+      <path d="M70 72 Q75 76 80 72" stroke="var(--rose-ink)" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <circle cx="59" cy="70" r="3.5" fill="var(--rose)" opacity="0.5" />
+      <circle cx="91" cy="70" r="3.5" fill="var(--rose)" opacity="0.5" />
+      {/* sparkles */}
+      <circle cx="120" cy="34" r="3" fill="var(--gold-warm)" />
+      <circle cx="30" cy="44" r="2.5" fill="var(--lavender)" />
+      <path d="M116 58 l3 -6 l3 6 l6 3 l-6 3 l-3 6 l-3 -6 l-6 -3 Z" fill="var(--gold-warm)" opacity="0.7" />
+    </svg>
+  )
+}
+
 /** Generic "nothing here yet" — used when no specific art fits. */
 export function ArtEmpty({ size = 160 }) {
   return frame(

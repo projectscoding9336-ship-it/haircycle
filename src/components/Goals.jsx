@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, EmptyState, Field, Menu, MenuItem, Modal, Progress, Tabs, TextArea, TextInput, useUI } from './ui.jsx'
-import { Target, X } from './icons.jsx'
+import { Check, Target, X } from './icons.jsx'
 import { act } from '../lib/act-helper.js'
+import { milestones } from '../lib/subjects.js'
 import { addDays, compareISO, formatDate, relDays, todayISO } from '../lib/dates.js'
 import { averageGap, formatMinutes, habitDoneOn, lastWash, monthlySummary, productUsage, studyMinutes, weeklyActivity } from '../lib/stats.js'
 
@@ -242,7 +243,7 @@ export default function Goals() {
   const goals = store.state.goals
 
   return (
-    <div className="page">
+    <div className="page subject-goals-page">
       <header className="page-head">
         <div>
           <h1 className="page-title">Goals & Insights</h1>
@@ -262,6 +263,15 @@ export default function Goals() {
           ) : (
             goals.map((g) => <GoalCard key={g.id} goal={g} onProgress={setProgressGoal} />)
           )}
+          <Card title="Milestones" sub="Things you actually did in this journal. Nothing is locked or lost by a missed day.">
+            <div className="milestone-grid">
+              {milestones(store.state).map((m) => (
+                <span key={m.id} className={`milestone ${m.done ? 'done' : ''}`}>
+                  <Check size={14} aria-hidden="true" /> {m.label}
+                </span>
+              ))}
+            </div>
+          </Card>
         </div>
       )}
 

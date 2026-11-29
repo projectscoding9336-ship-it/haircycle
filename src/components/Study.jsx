@@ -5,19 +5,128 @@ import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
 import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, Menu, MenuItem, Modal, Segmented, Stepper, Tabs, TextArea, TextInput, useUI } from './ui.jsx'
 import { ArtStudy } from './Art.jsx'
-import { AlertTriangle, Layers, Plus, Repeat, X } from './icons.jsx'
+import { AlertTriangle, ArrowRight, BookOpen, Layers, Plus, Repeat, Timer as TimerIcon, X } from './icons.jsx'
+import { ArtStudent } from './Art.jsx'
 import Timer from './Timer.jsx'
 import { act } from '../lib/act-helper.js'
 import { HABIT_COLORS, PRIORITIES, STUDY_TYPES } from '../lib/model.js'
 import { addDays, formatDate, formatTime, relDays, todayISO } from '../lib/dates.js'
 import { formatMinutes, studyMinutes, studyOverdue } from '../lib/stats.js'
+import { studyDailyGoal, studyProgressSeries, studySubjectTotals, studyWeekMinutes } from '../lib/subjects.js'
 
 const TABS = [
+  { id: 'home', label: 'Home' },
   { id: 'plan', label: 'Plan' },
   { id: 'subjects', label: 'Subjects' },
   { id: 'timer', label: 'Focus timer' },
+  { id: 'progress', label: 'Progress' },
   { id: 'history', label: 'History' },
 ]
+
+function StudyHome({ onTab }) {
+  const store = useStore()
+  const { go } = useApp()
+  const today = todayISO()
+  const name = (store.state.settings.displayName || 'friend').trim()
+  const goal = studyDailyGoal(store.state)
+  const todayMin = studyMinutes(store.state, today, today)
+  const items = store.state.study.items || []
+  const doneToday = items.filter((i) => i.done && i.dueDate === today).length
+  const dueToday = items.filter((i) => !i.done && i.dueDate === today).length
+  const subjects = store.state.study.subjects || []
+  const week = studyProgressSeries(store.state, today)
+  const maxMin = Math.max(1, ...week.map((d) => d.minutes))
+
+  return (
+    <div className="stack">
+      <Card className="subject-home subject-study">
+        <div className="subject-home-head">
+          <ArtStudent size={120} />
+          <div>
+            <h2 className="subject-greeting">Ready to study, {name}?</h2>
+            <p className="muted-sm">Small sessions count. Your progress comes only from what you actually logged.</p>
+          </div>
+        </div>
+        <div className="mini-stat-row mt-sm">
+          <div className="mini-stat"><span className="stat-label">Daily goal</span><strong>{formatMinutes(goal)}</strong></div>
+          <div className="mini-stat"><span className="stat-label">Today</span><strong>{formatMinutes(todayMin)}</strong></div>
+          <div className="mini-stat"><span className="stat-label">Due today</span><strong>{dueToday}</strong></div>
+          <div className="mini-stat"><span className="stat-label">Done today</span><strong>{doneToday}</strong></div>
+        </div>
+        <div className="subject-bars mt-sm" aria-label="Study minutes over the last 7 days">
+          {week.map((d) => (
+            <div key={d.date} className="subject-bar-wrap" title={`${d.label}: ${formatMinutes(d.minutes)}`}>
+              <span className="subject-bar" style={{ height: `${Math.max(4, (d.minutes / maxMin) * 60)}px` }} />
+              <span className="subject-bar-label">{d.label.slice(0, 3)}</span>
+            </div>
+          ))}
+        </div>
+        <div className="row gap wrap mt-sm">
+          <Btn variant="soft" size="sm" onClick={() => onTab('timer')}><TimerIcon size={14} /> Start focus <ArrowRight size={14} /></Btn>
+          <Btn variant="ghost" size="sm" onClick={() => onTab('plan')}>Weekly planner</Btn>
+          <Btn variant="ghost" size="sm" onClick={() => onTab('progress')}>My progress</Btn>
+        </div>
+      </Card>
+
+      <Card title="Subjects" sub="Jump straight into a subject.">
+        {subjects.length ? (
+          <div className="row gap wrap">
+            {subjects.map((sub) => (
+              <button key={sub.id} type="button" className="subject-chip" onClick={() => onTab('plan')}>
+                <i className={`subject-dot ${sub.color || 'lavender'}`} aria-hidden="true" /> {sub.name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="muted-sm">No subjects yet. Add one in the Subjects tab.</p>
+        )}
+      </Card>
+    </div>
+  )
+}
+
+function StudyProgress() {
+  const store = useStore()
+  const today = todayISO()
+  const week = studyProgressSeries(store.state, today)
+  const totals = studySubjectTotals(store.state, addDays(today, -6), today)
+  const maxMin = Math.max(1, ...week.map((d) => d.minutes))
+  const items = store.state.study.items || []
+
+  return (
+    <div className="stack">
+      <Card title="Study progress" sub="Real minutes from saved sessions, and tasks you marked done.">
+        <div className="mini-stat-row">
+          <div className="mini-stat"><span className="stat-label">Last 7 days</span><strong>{formatMinutes(studyWeekMinutes(store.state, today))}</strong></div>
+          <div className="mini-stat"><span className="stat-label">Sessions</span><strong>{week.reduce((n, d) => n + d.sessions, 0)}</strong></div>
+          <div className="mini-stat"><span className="stat-label">Items done</span><strong>{items.filter((i) => i.done).length}/{items.length}</strong></div>
+        </div>
+        <div className="subject-bars mt-sm" aria-label="Study minutes per day">
+          {week.map((d) => (
+            <div key={d.date} className="subject-bar-wrap" title={`${d.label}: ${formatMinutes(d.minutes)}`}>
+              <span className="subject-bar" style={{ height: `${Math.max(4, (d.minutes / maxMin) * 60)}px` }} />
+              <span className="subject-bar-label">{d.label.slice(0, 3)}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Card title="By subject" sub="Only sessions you assigned to a subject are listed here.">
+        {totals.length ? (
+          <div className="stack-sm">
+            {totals.map((s) => (
+              <div key={s.id} className="row-between wrap gap">
+                <strong className="row gap-sm"><BookOpen size={15} /> {s.name}</strong>
+                <span className="muted-sm">{formatMinutes(s.minutes)} · {s.sessions} session(s)</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="muted-sm">Add subjects and assign sessions to see a breakdown.</p>
+        )}
+      </Card>
+    </div>
+  )
+}
 
 function SubjectDot({ subject }) {
   if (!subject) return null
@@ -400,11 +509,11 @@ function HistoryTab() {
 export default function Study() {
   const store = useStore()
   const { openModal } = useApp()
-  const [tab, setTab] = useState('plan')
+  const [tab, setTab] = useState('home')
   const overdue = studyOverdue(store.state, todayISO())
 
   return (
-    <div className="page">
+    <div className="page subject-study-page">
       <header className="page-head">
         <div>
           <h1 className="page-title">Study Planner</h1>
@@ -422,6 +531,8 @@ export default function Study() {
         <Btn variant="primary" onClick={() => openModal('studyItem')}><Plus size={16} /> Add item</Btn>
       </header>
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
+      {tab === 'home' && <StudyHome onTab={setTab} />}
+      {tab === 'progress' && <StudyProgress />}
       {tab === 'plan' && <PlanTab />}
       {tab === 'subjects' && <SubjectsTab />}
       {tab === 'timer' && <TimerTab />}

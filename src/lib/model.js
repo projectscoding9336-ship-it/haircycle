@@ -240,6 +240,8 @@ export function defaultState() {
       modules: { skincare: true, study: true, habits: true, goals: true },
       widgets: defaultWidgets(),
       reminders: { enabled: false, minutesWindow: 60, sunscreen: true, sunscreenTime: '08:00' },
+      // Gentle study goal in minutes. Additive; older profiles get 25.
+      studyDailyGoalMin: 25,
     },
     washes: [],
     products: defaultProducts(),
