@@ -337,13 +337,6 @@ export default function Settings() {
         </Field>
         <div className="mt-sm">
           <CheckRow
-            checked={s.world3D !== false}
-            onChange={() => act(store, 'setSetting', { world3D: s.world3D === false })}
-            meta="Only loads on the Explore page. Reduced motion always shows the calm 2D map."
-          >
-            3D world on Explore
-          </CheckRow>
-          <CheckRow
             checked={s.universe3D !== false}
             onChange={() => act(store, 'setSetting', { universe3D: s.universe3D === false })}
             meta="Home opens as an interactive universe. Flat view remains one tap away."

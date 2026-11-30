@@ -20,7 +20,6 @@ import Profile from './components/Profile.jsx'
 import Onboarding from './components/Onboarding.jsx'
 import Organise from './components/Organise.jsx'
 import Insights from './components/Insights.jsx'
-import Explore from './components/Explore.jsx'
 import AIHub from './components/AIHub.jsx'
 import WashForm from './components/forms/WashForm.jsx'
 import TaskForm from './components/forms/TaskForm.jsx'
@@ -56,7 +55,6 @@ const PAGES = {
   profile: Profile,
   organise: Organise,
   insights: Insights,
-  explore: Explore,
   ai: AIHub,
 }
 

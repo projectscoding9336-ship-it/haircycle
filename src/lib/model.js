@@ -227,9 +227,6 @@ export function defaultState() {
       // become DOM attributes). 'system' = follow the OS setting.
       fontScale: 'standard',
       reducedMotion: 'system',
-      // Optional Explore world. Additive setting: older profiles get this
-      // default on load, with no migration or version bump needed.
-      world3D: true,
       // Immersive Universe is the home environment. Additive setting; older
       // profiles get it on load and can switch to the flat dashboard anytime.
       universe3D: true,

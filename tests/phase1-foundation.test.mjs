@@ -14,7 +14,7 @@ test('there are exactly five mobile tabs and one is the Add action', () => {
 
 test('every existing page maps to a visible tab', () => {
   for (const route of ['home', 'home-flat', 'calendar', 'hair', 'skincare', 'study', 'habits',
-    'reminders', 'finance', 'insights', 'goals', 'journal', 'profile', 'settings', 'explore',
+    'reminders', 'finance', 'insights', 'goals', 'journal', 'profile', 'settings', 'universe',
     'ai', 'assistant', 'organise']) {
     assert.ok(MOBILE_TABS.some((t) => t.pages?.includes(route)), `${route} is reachable from a tab`)
     assert.ok(['home', 'planner', 'progress', 'profile'].includes(tabForRoute(route)), `${route} → ${tabForRoute(route)}`)
