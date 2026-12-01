@@ -51,6 +51,10 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Phase 6 testing & polish** — verified no horizontal scrolling at 360, 390,
+  412 px, tablet and desktop across nine routes; 44px touch targets; accessible
+  button names and skip link; reduced motion; offline shell from the service
+  worker; and lazy 3D loading (zero canvases and no 3D chunk until Universe opens).
 - **Phase 5 calendar & progress** — the calendar now has Day, Week, Month and
   Agenda views, all reading real records; Progress adds task completion,
   skincare steps, saved study minutes and real milestones alongside the existing

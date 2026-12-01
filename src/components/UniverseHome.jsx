@@ -35,6 +35,13 @@ export default function UniverseHome({ paused = false }) {
   const [hidden, setHidden] = useState(
     typeof document !== 'undefined' && document.visibilityState === 'hidden',
   )
+  // The 3D chunk must not download just because this wrapper is mounted on
+  // every route. Remember once the Universe has actually been opened, then
+  // keep the single canvas mounted (paused) so WebGL contexts are not churned.
+  const [everOpened, setEverOpened] = useState(false)
+  useEffect(() => {
+    if (!paused) setEverOpened(true)
+  }, [paused])
   useEffect(() => {
     const onVisibility = () => setHidden(document.visibilityState === 'hidden')
     document.addEventListener('visibilitychange', onVisibility)
@@ -72,7 +79,7 @@ export default function UniverseHome({ paused = false }) {
 
       <div className="universe-stage">
         <div className="universe-view">
-          {show3D ? (
+          {show3D && everOpened ? (
             <UniverseBoundary fallback={<Universe2D selected={selected} onSelect={setSelected} />}>
               <Suspense fallback={<div className="universe-loading">Opening your universe…</div>}>
                 <UniverseScene
