@@ -5,7 +5,8 @@ import { useApp } from '../appctx.js'
 import { todayISO, formatDate, relDays } from '../lib/dates.js'
 import { buildInsights } from '../lib/insights.js'
 import { Badge, Btn, Card, EmptyState, Progress } from './ui.jsx'
-import { ArrowRight, Droplets, Flower2, Repeat, Target, TrendingUp } from './icons.jsx'
+import { ArrowRight, Check, Droplets, Flower2, Repeat, Target, TrendingUp } from './icons.jsx'
+import { buildProgress } from '../lib/progress.js'
 
 function Stat({ label, value, hint }) {
   return (
@@ -21,6 +22,7 @@ export default function Insights() {
   const store = useStore()
   const { go } = useApp()
   const d = buildInsights(store.state, todayISO())
+  const p = buildProgress(store.state, todayISO())
   const hasData =
     d.hair.total > 0 || d.habits.active > 0 || d.study.items > 0 || d.goals.total > 0 || d.journal.total > 0
 
@@ -32,6 +34,8 @@ export default function Insights() {
       >
         {hasData ? (
           <div className="counts-grid">
+            <Stat label="Today's tasks" value={`${p.tasks.done}/${p.tasks.total}`} hint={`${p.tasks.allDone} of ${p.tasks.all} all-time`} />
+            <Stat label="Study (7 days)" value={p.study.minutesLabel} hint={`${p.study.sessions} session(s)`} />
             <Stat label="Wash records" value={d.hair.total} hint={d.hair.lastDate ? `Last ${formatDate(d.hair.lastDate)}` : 'None yet'} />
             <Stat label="Active habits" value={d.habits.active} hint={`Best streak ${d.habits.bestStreak} days`} />
             <Stat label="Study (30 days)" value={d.study.minutesLabel} hint={`${d.study.sessions} session(s)`} />
@@ -44,6 +48,26 @@ export default function Insights() {
 
       {hasData && (
         <>
+          {p.skincare.week.some((x) => x.done > 0) && (
+            <Card title="Skincare routine" sub="Steps you actually completed in the last 7 days. No skin scores.">
+              <div className="mini-stat-row">
+                <Stat label="Steps" value={p.skincare.week.reduce((n, x) => n + x.done, 0)} hint="completed" />
+                <Stat label="Best day" value={`${Math.max(...p.skincare.week.map((x) => x.done))} step(s)`} />
+              </div>
+              <Btn variant="ghost" size="sm" className="mt-sm" onClick={() => go('skincare')}><Flower2 size={14} /> Open Skincare <ArrowRight size={14} /></Btn>
+            </Card>
+          )}
+
+          {p.goals.milestones.some((m) => m.done) && (
+            <Card title="Milestones" sub="Things you did, from your own records. A rest day never takes them away.">
+              <div className="milestone-grid">
+                {p.goals.milestones.filter((m) => m.done).map((m) => (
+                  <span key={m.id} className="milestone done"><Check size={14} aria-hidden="true" /> {m.label}</span>
+                ))}
+              </div>
+            </Card>
+          )}
+
           <Card title="Hair care" sub="Based only on washes you logged.">
             <div className="counts-grid">
               <Stat label="Last 30 days" value={d.hair.last30} hint="washes logged" />

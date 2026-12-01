@@ -18,10 +18,12 @@ import {
 const TYPE_ICONS = { wash: Droplets, task: CheckSquare, study: BookOpen, habit: Repeat, routine: ListChecks, goal: Target }
 // Which module toggle controls each event type (null = always shown).
 const TYPE_MODULES = { wash: null, task: null, study: 'study', session: 'study', habit: 'habits', routine: null, goal: 'goals' }
+const TYPE_LABELS = { wash: 'wash', task: 'task', study: 'study', session: 'focus', habit: 'habit', routine: 'routine', goal: 'goal' }
 
 const VIEWS = [
-  { id: 'month', label: 'Month' },
+  { id: 'day', label: 'Day' },
   { id: 'week', label: 'Week' },
+  { id: 'month', label: 'Month' },
   { id: 'agenda', label: 'Agenda' },
 ]
 
@@ -275,6 +277,7 @@ export default function CalendarPage() {
     }
     if (view === 'month') collect(cells)
     else if (view === 'week') collect(week)
+    else if (view === 'day') collect([cursor])
     return map
   }, [cells, week, view, store.state, active])
 
@@ -284,6 +287,8 @@ export default function CalendarPage() {
       setCursor(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`)
     } else if (view === 'week') {
       setCursor(addDays(cursor, delta * 7))
+    } else if (view === 'day') {
+      setCursor(addDays(cursor, delta))
     } else {
       setCursor(addDays(cursor, delta * 14))
     }
@@ -339,7 +344,7 @@ export default function CalendarPage() {
         <header className="cal-toolbar">
           <div className="cal-nav">
             <button type="button" className="btn-icon" onClick={() => shift(-1)} aria-label="Previous">‹</button>
-            <span className="cal-month">{view === 'month' ? monthLabel : view === 'week' ? weekLabel : `From ${formatDate(cursor, 'short')}`}</span>
+            <span className="cal-month">{view === 'month' ? monthLabel : view === 'week' ? weekLabel : view === 'day' ? formatDate(cursor, 'long') : `From ${formatDate(cursor, 'short')}`}</span>
             <button type="button" className="btn-icon" onClick={() => shift(1)} aria-label="Next">›</button>
           </div>
           <div className="cal-tools">
@@ -347,6 +352,38 @@ export default function CalendarPage() {
             <Segmented options={VIEWS} value={view} onChange={setView} ariaLabel="Calendar view" />
           </div>
         </header>
+
+        {view === 'day' && (
+          <div className="day-view">
+            <div className="day-view-head">
+              <div>
+                <strong>{formatDate(cursor, 'long')}</strong>
+                <span className="muted-sm">{relDays(cursor)}</span>
+              </div>
+              <Btn variant="soft" size="sm" onClick={() => setSelected(cursor)}>Open full day</Btn>
+            </div>
+            {(dayEvents[cursor] || []).length ? (
+              <ul className="day-view-list">
+                {(dayEvents[cursor] || []).map((e) => (
+                  <li key={e.id}>
+                    <span className={`day-view-dot ${e.type}`} aria-hidden="true" />
+                    <span className="row-between wrap gap" style={{ flex: 1 }}>
+                      <strong>{e.title}</strong>
+                      <span className="muted-sm">{e.time ? formatTime(e.time) : TYPE_LABELS[e.type] || e.type}{e.done ? ' · done' : ''}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState title="Nothing on this day" text="A quiet day is a valid plan. Use the day panel to add something." />
+            )}
+            <div className="row gap wrap">
+              <Btn variant="soft" size="sm" onClick={() => openModal('task', { date: cursor })}><Plus size={14} /> Task</Btn>
+              <Btn variant="ghost" size="sm" onClick={() => openModal('wash', { date: cursor })}>Wash</Btn>
+              <Btn variant="ghost" size="sm" onClick={() => openModal('journal', { date: cursor })}>Journal</Btn>
+            </div>
+          </div>
+        )}
 
         {view === 'month' && (
           <>

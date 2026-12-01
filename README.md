@@ -51,6 +51,10 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Phase 5 calendar & progress** — the calendar now has Day, Week, Month and
+  Agenda views, all reading real records; Progress adds task completion,
+  skincare steps, saved study minutes and real milestones alongside the existing
+  habit / hair / goal summaries.
 - **Phase 4 single Universe** — the older duplicate Explore 3D world was
   removed after a dependency check. There is now exactly one optional 3D scene,
   one WebGL canvas and one 3D setting; no user data was touched.
@@ -105,7 +109,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 250 tests (249 pass, 1 opt-in skip)
+node --test                 # full suite: 254 tests (253 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.

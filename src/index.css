@@ -1084,3 +1084,19 @@ a { color: var(--accent-strong); }
   border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.82rem;
 }
 .milestone.done { color: var(--gold-warm-ink); border-color: var(--gold-warm); background: var(--gold-warm-soft); }
+
+/* ---------------- Phase 5: day view ---------------- */
+.day-view { padding: 4px 2px; }
+.day-view-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.day-view-head > div { display: flex; flex-direction: column; }
+.day-view-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.day-view-list li {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card-soft);
+}
+.day-view-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--accent); }
+.day-view-dot.wash { background: var(--sky-ink); }
+.day-view-dot.task { background: var(--gold-ink); }
+.day-view-dot.study, .day-view-dot.session { background: var(--lavender-ink); }
+.day-view-dot.habit { background: var(--mint-ink); }
+.day-view-dot.goal { background: var(--gold-warm-ink); }
