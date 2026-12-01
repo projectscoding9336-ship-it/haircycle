@@ -2,8 +2,19 @@
    Strategy: network-first for page navigations (with cached fallback),
    stale-while-revalidate for same-origin static assets (fonts, CSS, JS,
    icons): answer from cache immediately, refresh the cache in background. */
-const CACHE = 'haircycle-life-v3'
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png']
+// Bump this name whenever the app shell changes. The activate step deletes
+// every older cache, so returning visitors always get the current bundle while
+// still keeping the offline fallback from the new version.
+const CACHE = 'haircycle-life-v4'
+const CORE = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/favicon.svg',
+]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

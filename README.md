@@ -51,6 +51,9 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Phase 7 production PWA** — installable manifest and icons, service worker
+  cache bumped to `haircycle-life-v4` (old caches are cleared on activation),
+  offline shell verified from the live production build.
 - **Phase 6 testing & polish** — verified no horizontal scrolling at 360, 390,
   412 px, tablet and desktop across nine routes; 44px touch targets; accessible
   button names and skip link; reduced motion; offline shell from the service
@@ -113,7 +116,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 254 tests (253 pass, 1 opt-in skip)
+node --test                 # full suite: 258 tests (257 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.
