@@ -5,7 +5,7 @@ planning — with a built-in AI assistant. 100% static (works as a PWA), data st
 in your browser (localStorage), no account, no backend.
 
 **Live:** https://smooth-tinsel-e2z9.here.now/
-**Last deployed version:** `01M9N86FM1N51Z9YNQYNZ4PG1K` (Animation Step 2; verified on the live site).
+**Last deployed version:** `01M9N9AWV4TPVQ917KPG4QJ6X9` (Animation Step 3; verified on the live site).
 
 **What's in 2.0** (over the original app — every original feature is preserved):
 
