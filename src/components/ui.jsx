@@ -2,6 +2,7 @@
 // dialogs and toasts. Everything here is functional, not decorative.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, Icon, Info, Minus, Plus, Sparkles, X } from './icons.jsx'
+import { ringOffset } from '../lib/progressRing.js'
 
 const UICtx = createContext(null)
 let toastSeq = 1
@@ -263,6 +264,37 @@ export function Progress({ value, max = 100, tone = '' }) {
   return (
     <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div className={`progress-bar ${tone}`} style={{ width: `${pct}%` }} />
+    </div>
+  )
+}
+
+// Smooth SVG ring. Only stroke-dashoffset changes, so it stays cheap and can
+// never push surrounding content around.
+export function ProgressRing({ value, max = 100, size = 74 }) {
+  const radius = 30
+  const { pct, circumference, offset } = ringOffset(value, max, radius)
+  return (
+    <div
+      className="progress-ring"
+      role="progressbar"
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label="Today's completion"
+    >
+      <svg viewBox="0 0 74 74" width={size} height={size} aria-hidden="true">
+        <circle className="progress-ring-track" cx="37" cy="37" r={radius} />
+        <circle
+          className="progress-ring-value anim-fill"
+          cx="37"
+          cy="37"
+          r={radius}
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          transform="rotate(-90 37 37)"
+        />
+      </svg>
+      <span className="progress-ring-label"><strong>{pct}%</strong></span>
     </div>
   )
 }

@@ -166,17 +166,41 @@
 @keyframes animFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--anim-float) * -1)); } }
 @keyframes animSparkle { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
 
+/* Stagger is the default for a group; an explicit class on a child
+   (defined after this block) always wins for that child. */
+.anim-stagger > * { animation: animRise var(--anim-normal) var(--anim-ease) both; }
+.anim-stagger > *:nth-child(2) { animation-delay: 45ms; }
+.anim-stagger > *:nth-child(3) { animation-delay: 90ms; }
+.anim-stagger > *:nth-child(4) { animation-delay: 135ms; }
+.anim-stagger > *:nth-child(n+5) { animation-delay: 160ms; }
 .anim-fade { animation: animFade var(--anim-normal) var(--anim-ease) both; }
 .anim-rise { animation: animRise var(--anim-normal) var(--anim-ease) both; }
 .anim-pop { animation: animPop var(--anim-normal) var(--anim-ease) both; }
 .anim-float { animation: animFloat 4s ease-in-out infinite; }
 .anim-sparkle { animation: animSparkle 1.2s ease-in-out 1; }
 .anim-fill { transition: width var(--anim-slow) var(--anim-ease), stroke-dashoffset var(--anim-slow) var(--anim-ease), transform var(--anim-normal) var(--anim-ease); }
-.anim-stagger > * { animation: animRise var(--anim-normal) var(--anim-ease) both; }
-.anim-stagger > *:nth-child(2) { animation-delay: 45ms; }
-.anim-stagger > *:nth-child(3) { animation-delay: 90ms; }
-.anim-stagger > *:nth-child(4) { animation-delay: 135ms; }
-.anim-stagger > *:nth-child(n+5) { animation-delay: 160ms; }
+
+/* ---------------- Step 3: Home motion ---------------- */
+.progress-main { display: flex; align-items: center; gap: 14px; }
+.progress-main-text { flex: 1; min-width: 0; }
+.progress-ring { position: relative; width: 74px; height: 74px; flex-shrink: 0; display: grid; place-items: center; }
+.progress-ring svg { display: block; }
+.progress-ring-track { fill: none; stroke: var(--accent-softer); stroke-width: 7; }
+.progress-ring-value { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+.progress-ring-label { position: absolute; font-size: 0.78rem; }
+.progress-ring-label strong { color: var(--accent-strong); }
+.progress-main .progress-bar { transition: width var(--anim-slow) var(--anim-ease); }
+.quick-chips .chip { transition: transform var(--anim-fast) var(--anim-ease), background 0.15s ease; }
+.quick-chips .chip:active { transform: scale(0.95); }
+.celebration {
+  position: absolute; right: 6px; top: -8px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--mint-soft); color: var(--mint-ink);
+  border: 1px solid var(--mint); font-size: 0.7rem; font-weight: 700;
+  pointer-events: none;
+}
+@media (max-width: 480px) { .progress-main { gap: 10px; } }
 
 /* Reduced motion (Settings → Appearance, or the OS preference — App.jsx
    writes data-motion="on" for either). Nothing animated here is needed to
@@ -649,6 +673,7 @@ a { color: var(--accent-strong); }
 .progress-msg { margin-top: 8px; color: var(--muted); font-size: 0.85rem; }
 
 .schedule-row {
+  position: relative;
   display: flex; align-items: center; gap: 10px;
   min-width: 0;
   padding: 8px 10px; background: var(--card-soft); border: 1px solid var(--line);

@@ -2,10 +2,10 @@
 // real progress card, chronological schedule with inline actions, deadlines,
 // conflicts, recently completed, and configurable module widgets.
 // Every number here is computed from real records (lib/today.js) — nothing invented.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
-import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Modal, Progress, TextInput } from './ui.jsx'
+import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Modal, Progress, ProgressRing, TextInput } from './ui.jsx'
 import { ArtWash } from './Art.jsx'
 import {
   AlertTriangle, ArrowRight, Bell, BookOpen, Check, CheckSquare, ClipboardList, Clock,
@@ -50,7 +50,7 @@ function HeaderWidget() {
   )
 
   return (
-    <Card className="widget greeting-widget">
+    <Card className="widget greeting-widget anim-fade">
       <div className="row-between wrap">
         <div>
           <p className="greet-hi">
@@ -179,8 +179,13 @@ function ProgressWidget() {
 
   return (
     <Card className="widget progress-widget" title="Today" sub={`${p.done} of ${p.total} done`}>
-      <Progress value={p.done} max={Math.max(1, p.total)} />
-      <p className="progress-msg">{progressMessage(p)}</p>
+      <div className="progress-main">
+        <ProgressRing value={p.done} max={Math.max(1, p.total)} />
+        <div className="progress-main-text">
+          <Progress value={p.done} max={Math.max(1, p.total)} />
+          <p className="progress-msg">{progressMessage(p)}</p>
+        </div>
+      </div>
       <div className="quick-chips mt-sm">
         <Chip onClick={() => openModal('task')}><Plus size={14} /> Add task</Chip>
         <Chip onClick={() => openModal('timer')}><TimerIcon size={14} /> Start focus</Chip>
@@ -205,10 +210,10 @@ function ShortcutsWidget() {
   ].filter((s) => on(s.module))
 
   return (
-    <div className="shortcut-row">
+    <div className="shortcut-row anim-stagger">
       {shortcuts.map((s) => (
         <button key={s.id} type="button" className="shortcut" onClick={() => go(s.route)}>
-          <span className="shortcut-icon" aria-hidden="true"><Icon icon={s.icon} size={18} /></span>
+          <span className="shortcut-icon anim-float" aria-hidden="true"><Icon icon={s.icon} size={18} /></span>
           <span className="shortcut-label">{s.label}</span>
         </button>
       ))}
@@ -224,6 +229,15 @@ function ScheduleWidget() {
   const { go, openModal } = useApp()
   const today = todayISO()
   const { items } = daySchedule(store.state, today)
+  const [celebrate, setCelebrate] = useState(null)
+
+  // A tiny, brief celebration after a completion. The timeout is cleaned up
+  // on unmount so no state update can happen after the page is gone.
+  useEffect(() => {
+    if (!celebrate) return undefined
+    const id = setTimeout(() => setCelebrate(null), 900)
+    return () => clearTimeout(id)
+  }, [celebrate])
 
   const openItem = (item) => {
     if (item.open?.modal) openModal(item.open.modal, item.open.props || {})
@@ -243,13 +257,18 @@ function ScheduleWidget() {
   }
 
   const toggle = (item) => {
+    const willBeDone = !item.done
     if (item.kind === 'task') {
       const t = item.open?.props?.task
-      if (t) act(store, 'toggleTaskDone', t.id, today)
+      if (t) {
+        act(store, 'toggleTaskDone', t.id, today)
+        if (willBeDone) setCelebrate(item.key)
+      }
       return
     }
     if (item.kind === 'habit') {
       act(store, 'setHabitCheckin', item.key.split(':')[1], today, item.done ? null : true)
+      if (willBeDone) setCelebrate(item.key)
       return
     }
     openItem(item) // routine steps & study items are completed in their module
@@ -274,6 +293,9 @@ function ScheduleWidget() {
         <div className="stack-sm">
           {items.map((item) => (
             <div key={item.key} className={`schedule-row ${item.done ? 'done' : ''}`}>
+              {celebrate === item.key && (
+                <span className="celebration anim-pop" aria-hidden="true"><Sparkles size={13} /> Nice</span>
+              )}
               <button type="button" className={`btn-check ${item.done ? 'on' : ''}`} onClick={() => toggle(item)} aria-label={`Mark ${item.title} ${item.done ? 'not done' : 'done'}`}>
                 {item.done ? <Check size={15} strokeWidth={2.5} /> : ''}
               </button>
@@ -570,7 +592,7 @@ function SkinWidget() {
 function SetupWidget() {
   const { go, openModal } = useApp()
   return (
-    <Card className="widget setup-widget" title="Make this space yours" sub="Three small starts — skip any you don't want.">
+    <Card className="widget setup-widget anim-rise" title="Make this space yours" sub="Three small starts — skip any you don't want.">
       <div className="setup-list">
         <button type="button" onClick={() => openModal('task')}><CheckSquare size={16} /> Add one task for today <ArrowRight size={14} /></button>
         <button type="button" onClick={() => go('habits')}><Check size={16} /> Create a gentle habit <ArrowRight size={14} /></button>
@@ -620,7 +642,7 @@ export default function Home() {
       <h1 className="page-title sr-only">Home</h1>
       <ShortcutsWidget />
       {isFresh && <SetupWidget />}
-      <div className="widget-grid">
+      <div className="widget-grid anim-stagger">
         {widgets
           .filter((w) => (w.id === 'skin' ? skinOn : true))
           .map((w) => {
