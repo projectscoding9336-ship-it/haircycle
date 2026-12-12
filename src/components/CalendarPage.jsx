@@ -217,14 +217,14 @@ function DayPanel({ iso, onClose }) {
 }
 
 // One compact cell shared by month and week grids.
-function DayCell({ iso, evts, today, onOpen }) {
+function DayCell({ iso, evts, today, onOpen, isSelected = false }) {
   const b = dayBadges(evts)
   const taskTotal = b.task
   return (
     <button
       key={iso}
       type="button"
-      className={`cal-cell multi ${iso === today ? 'is-today' : ''}`}
+      className={`cal-cell multi ${iso === today ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}`}
       onClick={() => onOpen(iso)}
       aria-label={`${formatDate(iso, 'short')} — ${evts.length} event(s)`}
     >
@@ -353,6 +353,7 @@ export default function CalendarPage() {
           </div>
         </header>
 
+        <div key={`${view}-${cursor}`} className="anim-fade">
         {view === 'day' && (
           <div className="day-view">
             <div className="day-view-head">
@@ -393,7 +394,7 @@ export default function CalendarPage() {
             <div className="cal-grid">
               {cells.map((iso, i) =>
                 iso ? (
-                  <DayCell key={iso} iso={iso} evts={dayEvents[iso] || []} today={today} onOpen={setSelected} />
+                  <DayCell key={iso} iso={iso} evts={dayEvents[iso] || []} today={today} onOpen={setSelected} isSelected={selected === iso} />
                 ) : (
                   <span key={`b${i}`} className="cal-cell cal-blank" />
                 ),
@@ -410,7 +411,7 @@ export default function CalendarPage() {
             </div>
             <div className="cal-grid cal-week-grid">
               {week.map((iso) => (
-                <DayCell key={iso} iso={iso} evts={dayEvents[iso] || []} today={today} onOpen={setSelected} />
+                <DayCell key={iso} iso={iso} evts={dayEvents[iso] || []} today={today} onOpen={setSelected} isSelected={selected === iso} />
               ))}
             </div>
             {LEGEND}
@@ -444,6 +445,7 @@ export default function CalendarPage() {
             })}
           </div>
         )}
+        </div>
       </Card>
 
       {selected && <DayPanel iso={selected} onClose={() => setSelected(null)} />}
