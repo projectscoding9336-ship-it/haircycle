@@ -51,6 +51,10 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Animation Step 6** — Settings upgrade: animations on/off, Subtle/Normal
+  intensity, reduced motion, 3D Universe switch, theme, text size, reminders,
+  module management, and an optional local completion tone (off by default).
+  Every control persists and reduced motion always wins.
 - **Animation Step 5** — Calendar and interaction motion: selected dates pop,
   view changes fade, modals/bottom sheets rise smoothly with fading backdrops,
   and progress bars use the shared easing. All actions remain functional.
@@ -131,7 +135,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 273 tests (272 pass, 1 opt-in skip)
+node --test                 # full suite: 277 tests (276 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.
