@@ -51,6 +51,10 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Animation Step 4** — Subject animations: floating strawberry and original
+  study character, fading subject tabs, smooth routine/product lists, animated
+  study ring and brief completion celebrations, gentle habit plant growth and
+  goal milestone effects. All obey the animation and reduced-motion settings.
 - **Animation Step 3** — Home animations: greeting fade, staggered card
   entrances, gently floating module icons, a smooth SVG progress ring and a
   brief completion celebration. All use transform/opacity and obey the
@@ -124,7 +128,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 266 tests (265 pass, 1 opt-in skip)
+node --test                 # full suite: 270 tests (269 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.

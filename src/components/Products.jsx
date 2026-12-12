@@ -108,7 +108,7 @@ export default function Products({ presetCategory = '' }) {
           </Btn>
         </EmptyState>
       ) : (
-        <ul className="list">
+        <ul className="list anim-stagger">
           {list.map((p) => {
             const exp = expiryInfo(p)
             const used = (usage.washUses[p.id] || 0) + (usage.routineUses[p.id] || 0)

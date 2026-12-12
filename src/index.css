@@ -202,6 +202,17 @@
 }
 @media (max-width: 480px) { .progress-main { gap: 10px; } }
 
+/* ---------------- Step 4: subject motion ---------------- */
+@keyframes animGrow { from { transform: scaleY(0.6); opacity: 0.6; } to { transform: scaleY(1); opacity: 1; } }
+.anim-grow { transform-origin: bottom center; animation: animGrow 600ms var(--anim-ease) both; }
+.subject-bar { transition: height var(--anim-slow) var(--anim-ease); }
+.study-head { position: relative; }
+.timer-clock { transition: transform var(--anim-normal) var(--anim-ease); }
+.timer-clock.is-running { transform: scale(1.015); }
+.sq { transition: background-color var(--anim-fast) ease, transform var(--anim-fast) ease; }
+.milestone.done { animation: animSparkle 1.2s ease-in-out 1; }
+.row-between > p .celebration { position: static; margin-left: 8px; }
+
 /* Reduced motion (Settings → Appearance, or the OS preference — App.jsx
    writes data-motion="on" for either). Nothing animated here is needed to
    understand or use the app. */

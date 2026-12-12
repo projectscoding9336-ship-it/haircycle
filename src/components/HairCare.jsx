@@ -72,7 +72,7 @@ function RecordsTab() {
 
   if (!washes.length) {
     return (
-      <EmptyState art={<ArtWash />} title="No washes logged yet" text="Log a wash whenever you like — all details except the date are optional.">
+      <EmptyState art={<span className="anim-float"><ArtWash /></span>} title="No washes logged yet" text="Log a wash whenever you like — all details except the date are optional.">
         <Btn variant="primary" onClick={() => openModal('wash')}>Log your first wash</Btn>
       </EmptyState>
     )

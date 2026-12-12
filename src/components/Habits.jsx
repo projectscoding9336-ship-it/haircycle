@@ -208,7 +208,7 @@ export default function Habits() {
       </div>
 
       {active.length === 0 && (
-        <EmptyState art={<ArtSprout />} title="No habits yet" text="Ideas: reading, water, language practice, journaling, tidying your desk, practising a skill. Pick something small.">
+        <EmptyState art={<span className="anim-grow"><ArtSprout /></span>} title="No habits yet" text="Ideas: reading, water, language practice, journaling, tidying your desk, practising a skill. Pick something small.">
           <Btn variant="primary" onClick={() => openModal('habit')}>Create your first habit</Btn>
         </EmptyState>
       )}

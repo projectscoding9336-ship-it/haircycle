@@ -182,7 +182,7 @@ export default function Routines({ cats, title, hint }) {
             }
           >
             {r.steps.length > 0 && <Progress value={p.done} max={p.total} tone={p.remaining === 0 && p.total > 0 ? 'done' : ''} />}
-            <ul className="step-list">
+            <ul className="step-list anim-stagger">
               {r.steps.map((s, i) => {
                 const done = !!s.done?.[today]
                 const skipped = !!s.skipped?.[today]
@@ -218,7 +218,9 @@ export default function Routines({ cats, title, hint }) {
             </ul>
             <div className="row gap mt-sm">
               <Btn variant="soft" size="sm" onClick={() => setStepModal({ routineId: r.id })}>＋ Add step</Btn>
-              {p.remaining === 0 && p.total > 0 && <Badge tone="done">All done today ✓</Badge>}
+              {p.remaining === 0 && p.total > 0 && (
+                <span className="anim-sparkle"><Badge tone="done">All done today ✓</Badge></span>
+              )}
             </div>
           </Card>
         )

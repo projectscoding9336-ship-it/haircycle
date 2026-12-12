@@ -1,11 +1,11 @@
 // Study planner: items/subjects/deadlines, subtask breakdown, focus timer,
 // session history and honest time summaries.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { useApp } from '../appctx.js'
-import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, Menu, MenuItem, Modal, Segmented, Stepper, Tabs, TextArea, TextInput, useUI } from './ui.jsx'
+import { Badge, Btn, Card, CheckRow, Chip, EmptyState, Field, Menu, MenuItem, Modal, ProgressRing, Segmented, Stepper, Tabs, TextArea, TextInput, useUI } from './ui.jsx'
 import { ArtStudy } from './Art.jsx'
-import { AlertTriangle, ArrowRight, BookOpen, Layers, Plus, Repeat, Timer as TimerIcon, X } from './icons.jsx'
+import { AlertTriangle, ArrowRight, BookOpen, Layers, Plus, Repeat, Sparkles, Timer as TimerIcon, X } from './icons.jsx'
 import { ArtStudent } from './Art.jsx'
 import Timer from './Timer.jsx'
 import { act } from '../lib/act-helper.js'
@@ -41,7 +41,7 @@ function StudyHome({ onTab }) {
     <div className="stack">
       <Card className="subject-home subject-study">
         <div className="subject-home-head">
-          <ArtStudent size={120} />
+          <span className="anim-float"><ArtStudent size={120} /></span>
           <div>
             <h2 className="subject-greeting">Ready to study, {name}?</h2>
             <p className="muted-sm">Small sessions count. Your progress comes only from what you actually logged.</p>
@@ -96,10 +96,13 @@ function StudyProgress() {
   return (
     <div className="stack">
       <Card title="Study progress" sub="Real minutes from saved sessions, and tasks you marked done.">
-        <div className="mini-stat-row">
-          <div className="mini-stat"><span className="stat-label">Last 7 days</span><strong>{formatMinutes(studyWeekMinutes(store.state, today))}</strong></div>
-          <div className="mini-stat"><span className="stat-label">Sessions</span><strong>{week.reduce((n, d) => n + d.sessions, 0)}</strong></div>
-          <div className="mini-stat"><span className="stat-label">Items done</span><strong>{items.filter((i) => i.done).length}/{items.length}</strong></div>
+        <div className="progress-main">
+          <ProgressRing value={items.filter((i) => i.done).length} max={Math.max(1, items.length)} />
+          <div className="progress-main-text mini-stat-row">
+            <div className="mini-stat"><span className="stat-label">Last 7 days</span><strong>{formatMinutes(studyWeekMinutes(store.state, today))}</strong></div>
+            <div className="mini-stat"><span className="stat-label">Sessions</span><strong>{week.reduce((n, d) => n + d.sessions, 0)}</strong></div>
+            <div className="mini-stat"><span className="stat-label">Items done</span><strong>{items.filter((i) => i.done).length}/{items.length}</strong></div>
+          </div>
         </div>
         <div className="subject-bars mt-sm" aria-label="Study minutes per day">
           {week.map((d) => (
@@ -133,13 +136,28 @@ function SubjectDot({ subject }) {
   return <i className={`subject-dot ${subject.color || 'lavender'}`} title={subject.name} aria-hidden="true" />
 }
 
-function ItemRow({ item, subject }) {
+function ItemRow({ item, subject, onCelebrate }) {
   const store = useStore()
   const { openModal } = useApp()
   const { confirm, toast } = useUI()
   const [open, setOpen] = useState(false)
   const [sub, setSub] = useState('')
+  const [justDone, setJustDone] = useState(false)
   const doneSubs = (item.subtasks || []).filter((s) => s.done).length
+
+  useEffect(() => {
+    if (!justDone) return undefined
+    const id = setTimeout(() => setJustDone(false), 900)
+    return () => clearTimeout(id)
+  }, [justDone])
+
+  const toggleDone = () => {
+    if (!item.done) {
+      setJustDone(true)
+      onCelebrate?.(item.id)
+    }
+    act(store, 'toggleStudyItem', item.id)
+  }
 
   const remove = async () => {
     const ok = await confirm({ title: `Delete “${item.title}”?`, body: 'Logged sessions are kept.', confirmLabel: 'Delete', danger: true })
@@ -158,11 +176,12 @@ function ItemRow({ item, subject }) {
     <li className={`list-row study-row ${item.done ? 'dim' : ''}`}>
       <div className="list-main as-div">
         <div className="study-head">
-          <CheckRow checked={item.done} onChange={() => act(store, 'toggleStudyItem', item.id)} className="compact">
+          <CheckRow checked={item.done} onChange={toggleDone} className="compact">
             <span className={item.done ? 'strike' : ''}>
               <SubjectDot subject={subject} /> {item.title}
             </span>
           </CheckRow>
+          {justDone && <span className="celebration anim-pop" aria-hidden="true"><Sparkles size={13} /> Nice</span>}
           <span className="row gap-sm">
             <Badge tone={item.priority === 'high' ? 'danger' : item.priority === 'low' ? 'soft' : 'warn'}>{item.priority}</Badge>
             <Menu ariaLabel={`Actions for ${item.title}`}>
@@ -236,6 +255,12 @@ function PlanTab() {
   const store = useStore()
   const { openModal } = useApp()
   const [showDone, setShowDone] = useState(false)
+  const [celebrateId, setCelebrateId] = useState(null)
+  useEffect(() => {
+    if (!celebrateId) return undefined
+    const id = setTimeout(() => setCelebrateId(null), 900)
+    return () => clearTimeout(id)
+  }, [celebrateId])
   const today = todayISO()
   const items = store.state.study.items
   const subjects = store.state.study.subjects
@@ -251,7 +276,7 @@ function PlanTab() {
         <h3 className="group-title">{label}</h3>
         <ul className="list">
           {list.map((i) => (
-            <ItemRow key={i.id} item={i} subject={subj(i.subjectId)} />
+            <ItemRow key={i.id} item={i} subject={subj(i.subjectId)} onCelebrate={setCelebrateId} />
           ))}
         </ul>
       </section>
@@ -263,6 +288,7 @@ function PlanTab() {
       <div className="row-between wrap">
         <p className="muted-sm">
           {items.length === 0 ? 'Plan chapters, assignments, revision and exams — then break them down.' : `${active.length} active item(s), ${done.length} completed`}
+          {celebrateId && <span className="celebration anim-pop" aria-hidden="true"><Sparkles size={13} /> Nice</span>}
         </p>
         <Btn variant="primary" size="sm" onClick={() => openModal('studyItem')}><Plus size={15} /> Add study item</Btn>
       </div>

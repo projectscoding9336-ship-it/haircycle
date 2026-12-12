@@ -92,7 +92,7 @@ function SkincareHome({ onTab }) {
     <div className="stack">
       <Card className="subject-home subject-skincare">
         <div className="subject-home-head">
-          <ArtStrawberry size={104} />
+          <span className="anim-float"><ArtStrawberry size={104} /></span>
           <div>
             <h2 className="subject-greeting">{greetingFor(new Date().getHours())}, {name}</h2>
             <p className="muted-sm">A little care, at your own pace. Everything here is optional.</p>
@@ -101,6 +101,9 @@ function SkincareHome({ onTab }) {
         <div className="mini-stat-row mt-sm">
           <div className="mini-stat"><span className="stat-label">Today's routine</span><strong>{todayDone}/{todayTotal}</strong></div>
           <div className="mini-stat"><span className="stat-label">This week</span><strong>{week.reduce((n, d) => n + d.done, 0)} steps</strong></div>
+          {todayTotal > 0 && todayDone === todayTotal && (
+            <span className="anim-sparkle"><Badge tone="done">All done ✦</Badge></span>
+          )}
         </div>
         <div className="subject-bars" aria-label="Routine steps completed over the last 7 days">
           {week.map((d) => (
@@ -197,8 +200,9 @@ export default function Skincare() {
 
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
 
-      {tab === 'home' && <SkincareHome onTab={setTab} />}
-      {tab === 'progress' && <SkincareProgress />}
+      <div key={tab} className="anim-fade">
+        {tab === 'home' && <SkincareHome onTab={setTab} />}
+        {tab === 'progress' && <SkincareProgress />}
       {tab === 'routines' && (
         <div className="stack">
           <SunscreenCard />
@@ -214,14 +218,15 @@ export default function Skincare() {
         </div>
       )}
       {tab === 'products' && <Products presetCategory="skincare" />}
-      {tab === 'journal' && (
-        <JournalList
-          types={['skin']}
-          addType="skin"
-          emptyTitle="No skin observations yet"
-          emptyText="Optional notes: dryness, oiliness, breakouts, reactions to products. Skip whatever you like."
-        />
-      )}
+        {tab === 'journal' && (
+          <JournalList
+            types={['skin']}
+            addType="skin"
+            emptyTitle="No skin observations yet"
+            emptyText="Optional notes: dryness, oiliness, breakouts, reactions to products. Skip whatever you like."
+          />
+        )}
+      </div>
     </div>
   )
 }

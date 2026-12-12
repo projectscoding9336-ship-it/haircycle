@@ -264,7 +264,7 @@ export default function Goals() {
             goals.map((g) => <GoalCard key={g.id} goal={g} onProgress={setProgressGoal} />)
           )}
           <Card title="Milestones" sub="Things you actually did in this journal. Nothing is locked or lost by a missed day.">
-            <div className="milestone-grid">
+            <div className="milestone-grid anim-stagger">
               {milestones(store.state).map((m) => (
                 <span key={m.id} className={`milestone ${m.done ? 'done' : ''}`}>
                   <Check size={14} aria-hidden="true" /> {m.label}

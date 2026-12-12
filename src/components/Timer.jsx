@@ -133,7 +133,7 @@ export default function Timer({ compact = false, onSaved }) {
     <div className={`timer ${compact ? 'timer-compact' : ''}`}>
       {!compact && (
         <div className="timer-hero">
-          <ArtStudent size={104} />
+          <span className="anim-float"><ArtStudent size={104} /></span>
           <div>
             <span className="holo-eyebrow">{mode === 'focus' ? 'Focus session' : mode === 'short' ? 'Short break' : 'Long break'}</span>
             <p className="muted-sm">Target {targetMin} min · {reached ? 'target reached — save when ready' : 'one step at a time'}</p>
@@ -159,7 +159,7 @@ export default function Timer({ compact = false, onSaved }) {
           </label>
         </div>
       )}
-      <div className="timer-clock" aria-live="off">
+      <div className={`timer-clock ${running ? 'is-running' : ''}`} aria-live="off">
         {formatClock(elapsedMs)}
       </div>
       <div className="timer-controls">
