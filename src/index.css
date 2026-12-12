@@ -57,6 +57,15 @@
   --space-6: 24px;
   --font-scale: 1;
 
+  /* --- motion design system (Step 2) ---------------------------------
+     All screen animation uses these short durations and this soft easing.
+     Nothing here changes layout — only opacity and transform. */
+  --anim-fast: 140ms;
+  --anim-normal: 260ms;
+  --anim-slow: 420ms;
+  --anim-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --anim-float: 5px;
+
   /* --- subject identities (Phase 1 foundation) -------------------------
      Additive twins of the pastel tokens above. Modules can adopt one accent
      without changing the global design language. The "-ink" variants are
@@ -135,6 +144,39 @@
    px-based icon boxes are deliberately left alone. */
 [data-fontscale='large'] { --font-scale: 1.12; }
 [data-fontscale='xl'] { --font-scale: 1.25; }
+
+/* Subtle intensity: shorter, smaller movement — same gentle character. */
+[data-anim='subtle'] {
+  --anim-fast: 90ms;
+  --anim-normal: 160ms;
+  --anim-slow: 240ms;
+  --anim-float: 2px;
+}
+
+/* Animations completely off: no decorative movement, but short functional
+   transitions (button press, focus ring) remain so the app still feels alive. */
+[data-anim='off'] *,
+[data-anim='off'] *::before,
+[data-anim='off'] *::after { animation: none !important; }
+
+/* Reusable motion utilities. Each is opt-in, cheap, and self-cleaning. */
+@keyframes animFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes animRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes animPop { 0% { transform: scale(0.9); opacity: 0; } 60% { transform: scale(1.04); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes animFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--anim-float) * -1)); } }
+@keyframes animSparkle { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+
+.anim-fade { animation: animFade var(--anim-normal) var(--anim-ease) both; }
+.anim-rise { animation: animRise var(--anim-normal) var(--anim-ease) both; }
+.anim-pop { animation: animPop var(--anim-normal) var(--anim-ease) both; }
+.anim-float { animation: animFloat 4s ease-in-out infinite; }
+.anim-sparkle { animation: animSparkle 1.2s ease-in-out 1; }
+.anim-fill { transition: width var(--anim-slow) var(--anim-ease), stroke-dashoffset var(--anim-slow) var(--anim-ease), transform var(--anim-normal) var(--anim-ease); }
+.anim-stagger > * { animation: animRise var(--anim-normal) var(--anim-ease) both; }
+.anim-stagger > *:nth-child(2) { animation-delay: 45ms; }
+.anim-stagger > *:nth-child(3) { animation-delay: 90ms; }
+.anim-stagger > *:nth-child(4) { animation-delay: 135ms; }
+.anim-stagger > *:nth-child(n+5) { animation-delay: 160ms; }
 
 /* Reduced motion (Settings → Appearance, or the OS preference — App.jsx
    writes data-motion="on" for either). Nothing animated here is needed to

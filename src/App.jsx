@@ -134,7 +134,14 @@ export default function App() {
       darkMq.removeEventListener?.('change', onChange)
       motionMq.removeEventListener?.('change', onChange)
     }
-  }, [store.state.settings.theme, store.state.settings.fontScale, store.state.settings.reducedMotion])
+  }, [
+    store.state.settings.theme,
+    store.state.settings.fontScale,
+    store.state.settings.reducedMotion,
+    store.state.settings.animationsEnabled,
+    store.state.settings.animationIntensity,
+    store.state.settings.soundEnabled,
+  ])
 
   // ---- surface storage problems honestly ----
   useEffect(() => {

@@ -15,6 +15,9 @@ export const APP_NAME = 'HairCycle Life'
 // Accessibility / personalisation choices stored in settings (schema v4).
 export const FONT_SCALES = ['standard', 'large', 'xl']
 export const MOTION_MODES = ['system', 'on', 'off']
+// Decorative animation choices (added without a schema bump — older stored
+// profiles simply gain these defaults on load).
+export const ANIMATION_INTENSITIES = ['subtle', 'normal']
 
 // Module access keys the AI can read (users toggle these individually).
 export const AI_MODULES = ['hair', 'skincare', 'study', 'habits', 'goals', 'calendar', 'products', 'routines', 'journal', 'settings']
@@ -227,6 +230,10 @@ export function defaultState() {
       // become DOM attributes). 'system' = follow the OS setting.
       fontScale: 'standard',
       reducedMotion: 'system',
+      // Screen animations and optional local sound. Both are safe defaults.
+      animationsEnabled: true,
+      animationIntensity: 'normal',
+      soundEnabled: false,
       // Immersive Universe is the home environment. Additive setting; older
       // profiles get it on load and can switch to the flat dashboard anytime.
       universe3D: true,
@@ -360,6 +367,11 @@ function ensureV2Shape(parsed) {
       // don't recognise falls back to the safe default instead of being kept.
       fontScale: FONT_SCALES.includes(parsed.settings?.fontScale) ? parsed.settings.fontScale : 'standard',
       reducedMotion: MOTION_MODES.includes(parsed.settings?.reducedMotion) ? parsed.settings.reducedMotion : 'system',
+      animationIntensity: ANIMATION_INTENSITIES.includes(parsed.settings?.animationIntensity)
+        ? parsed.settings.animationIntensity
+        : 'normal',
+      animationsEnabled: parsed.settings?.animationsEnabled !== false,
+      soundEnabled: parsed.settings?.soundEnabled === true,
       modules: { ...base.settings.modules, ...(parsed.settings?.modules || {}) },
       reminders: { ...base.settings.reminders, ...(parsed.settings?.reminders || {}) },
       widgets: mergeWidgets(parsed.settings?.widgets),

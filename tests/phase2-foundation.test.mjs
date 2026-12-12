@@ -74,15 +74,19 @@ test('appearance: motion can be forced on, forced off, or follow the OS', () => 
   assert.equal(resolveFontScale('bad'), 'standard')
 })
 
-test('appearanceAttrs + applyAppearance writes exactly three data attributes', () => {
+test('appearanceAttrs + applyAppearance writes every data attribute', () => {
   const attrs = appearanceAttrs(
     { theme: 'system', fontScale: 'large', reducedMotion: 'system' },
     { prefersDark: true, prefersReducedMotion: false },
   )
-  assert.deepEqual(attrs, { theme: 'dark', fontscale: 'large', motion: 'off' })
+  assert.deepEqual(attrs, {
+    theme: 'dark', fontscale: 'large', motion: 'off', anim: 'normal', sound: 'off',
+  })
   const root = { dataset: {} }
   applyAppearance(root, attrs)
-  assert.deepEqual(root.dataset, { theme: 'dark', fontscale: 'large', motion: 'off' })
+  assert.deepEqual(root.dataset, {
+    theme: 'dark', fontscale: 'large', motion: 'off', anim: 'normal', sound: 'off',
+  })
   applyAppearance(null, attrs) // must not throw
 })
 

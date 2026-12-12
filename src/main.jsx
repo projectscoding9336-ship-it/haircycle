@@ -24,6 +24,8 @@ try {
   document.documentElement.dataset.theme = 'light'
   document.documentElement.dataset.fontscale = 'standard'
   document.documentElement.dataset.motion = 'off'
+  document.documentElement.dataset.anim = 'normal'
+  document.documentElement.dataset.sound = 'off'
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
