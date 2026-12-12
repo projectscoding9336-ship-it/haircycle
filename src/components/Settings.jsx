@@ -311,7 +311,7 @@ export default function Settings() {
       </Card>
 
       <Card title="Appearance">
-        <Field label="Theme">
+        <Field label="Theme" hint="Light, dark, or follow your device setting.">
           <Segmented
             options={[
               { id: 'light', label: 'Light' },
@@ -335,16 +335,28 @@ export default function Settings() {
             ariaLabel="Text size"
           />
         </Field>
-        <div className="mt-sm">
-          <CheckRow
-            checked={s.universe3D !== false}
-            onChange={() => act(store, 'setSetting', { universe3D: s.universe3D === false })}
-            meta="Home opens as an interactive universe. Flat view remains one tap away."
-          >
-            3D Universe as home
-          </CheckRow>
-        </div>
-        <Field label="Motion" hint="Reduced motion removes the sliding and fading animations. System follows your device setting.">
+      </Card>
+
+      <Card title="Motion & sound" sub="Everything decorative is optional. Reduced motion always wins over animation.">
+        <CheckRow
+          checked={s.animationsEnabled !== false}
+          onChange={() => act(store, 'setSetting', { animationsEnabled: s.animationsEnabled === false })}
+          meta="Turning this off stops fades, floating, sparkles and celebrations. Buttons and focus feedback still work."
+        >
+          Screen animations
+        </CheckRow>
+        <Field label="Animation intensity" hint="Subtle keeps the same gentle character, just shorter and smaller.">
+          <Segmented
+            options={[
+              { id: 'subtle', label: 'Subtle' },
+              { id: 'normal', label: 'Normal' },
+            ]}
+            value={s.animationIntensity || 'normal'}
+            onChange={(v) => act(store, 'setSetting', { animationIntensity: v })}
+            ariaLabel="Animation intensity"
+          />
+        </Field>
+        <Field label="Reduced motion" hint="Removes sliding, fading and floating. System follows your device setting.">
           <Segmented
             options={[
               { id: 'system', label: 'System' },
@@ -356,6 +368,23 @@ export default function Settings() {
             ariaLabel="Motion"
           />
         </Field>
+        <CheckRow
+          checked={s.soundEnabled === true}
+          onChange={() => act(store, 'setSetting', { soundEnabled: s.soundEnabled !== true })}
+          meta="Off by default. Plays one short local tone when you complete a task, habit or study item. No audio files, no network."
+        >
+          Sound effects
+        </CheckRow>
+      </Card>
+
+      <Card title="3D Universe" sub="One optional world. The flat dashboard is always one tap away.">
+        <CheckRow
+          checked={s.universe3D !== false}
+          onChange={() => act(store, 'setSetting', { universe3D: s.universe3D === false })}
+          meta="Open the Explore Universe action from Home. When off, Home opens the calm 2D map."
+        >
+          Allow the 3D Universe
+        </CheckRow>
       </Card>
 
       <Card title="Modules" sub="Turn sections you don't need off. Hair Care, Calendar, Home and Settings always stay on. Disabling a module never deletes its data.">

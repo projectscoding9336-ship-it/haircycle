@@ -14,6 +14,7 @@ import {
 } from './icons.jsx'
 import Timer from './Timer.jsx'
 import { act } from '../lib/act-helper.js'
+import { playCompletionTone } from '../lib/sound.js'
 import { WIDGET_LABELS } from '../lib/model.js'
 import { addDays, formatDate, relDays, todayISO, formatTime } from '../lib/dates.js'
 import { occurrencesForDay } from '../lib/recurrence.js'
@@ -262,13 +263,19 @@ function ScheduleWidget() {
       const t = item.open?.props?.task
       if (t) {
         act(store, 'toggleTaskDone', t.id, today)
-        if (willBeDone) setCelebrate(item.key)
+        if (willBeDone) {
+          setCelebrate(item.key)
+          playCompletionTone(store.state.settings.soundEnabled)
+        }
       }
       return
     }
     if (item.kind === 'habit') {
       act(store, 'setHabitCheckin', item.key.split(':')[1], today, item.done ? null : true)
-      if (willBeDone) setCelebrate(item.key)
+      if (willBeDone) {
+        setCelebrate(item.key)
+        playCompletionTone(store.state.settings.soundEnabled)
+      }
       return
     }
     openItem(item) // routine steps & study items are completed in their module

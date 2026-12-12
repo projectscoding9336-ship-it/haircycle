@@ -9,6 +9,7 @@ import { AlertTriangle, ArrowRight, BookOpen, Layers, Plus, Repeat, Sparkles, Ti
 import { ArtStudent } from './Art.jsx'
 import Timer from './Timer.jsx'
 import { act } from '../lib/act-helper.js'
+import { playCompletionTone } from '../lib/sound.js'
 import { HABIT_COLORS, PRIORITIES, STUDY_TYPES } from '../lib/model.js'
 import { addDays, formatDate, formatTime, relDays, todayISO } from '../lib/dates.js'
 import { formatMinutes, studyMinutes, studyOverdue } from '../lib/stats.js'
@@ -155,6 +156,7 @@ function ItemRow({ item, subject, onCelebrate }) {
     if (!item.done) {
       setJustDone(true)
       onCelebrate?.(item.id)
+      playCompletionTone(store.state.settings.soundEnabled)
     }
     act(store, 'toggleStudyItem', item.id)
   }

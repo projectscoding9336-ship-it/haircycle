@@ -10,6 +10,7 @@ import Routines from './Routines.jsx'
 import Products from './Products.jsx'
 import JournalList from './JournalList.jsx'
 import { act } from '../lib/act-helper.js'
+import { playCompletionTone } from '../lib/sound.js'
 import { todayISO } from '../lib/dates.js'
 import { routineProgressOn } from '../lib/stats.js'
 import { observationCount, routineMonthTotal, routineProgressSeries } from '../lib/subjects.js'
@@ -130,7 +131,10 @@ function SkincareHome({ onTab }) {
                 <CheckRow
                   key={s.id}
                   checked={!!s.done?.[today]}
-                  onChange={() => act(store, 'toggleStepDone', r.id, s.id, today)}
+                  onChange={() => {
+                    act(store, 'toggleStepDone', r.id, s.id, today)
+                    if (!s.done?.[today]) playCompletionTone(store.state.settings.soundEnabled)
+                  }}
                 >
                   {s.title}
                 </CheckRow>
