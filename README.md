@@ -5,7 +5,7 @@ planning — with a built-in AI assistant. 100% static (works as a PWA), data st
 in your browser (localStorage), no account, no backend.
 
 **Live:** https://smooth-tinsel-e2z9.here.now/
-**Last deployed version:** `01M9NHTTEHZVVEG02A5DG2YHG3` (Animation Step 6; verified on the live site).
+**Last deployed version:** `01M9QHPJC1WGHZ7A6N21XZT20C` (Animation Step 7; verified on the live site).
 
 **What's in 2.0** (over the original app — every original feature is preserved):
 
@@ -51,6 +51,10 @@ in your browser (localStorage), no account, no backend.
   ready-to-send questions built locally from your own findings. Nothing is sent
   until you review it in the chat composer; the assistant can be switched off
   from the hub, and module permissions still apply.
+- **Animation Step 7** — Mobile performance verified: no horizontal scroll at
+  360/390/412 px and tablet, no accidental input zoom, smooth scrolling, calm
+  behaviour with animations off or Subtle, exactly one lazy 3D canvas that
+  pauses in background tabs.
 - **Animation Step 6** — Settings upgrade: animations on/off, Subtle/Normal
   intensity, reduced motion, 3D Universe switch, theme, text size, reminders,
   module management, and an optional local completion tone (off by default).
@@ -135,7 +139,7 @@ node node_modules/vite/bin/vite.js
 ## Tests
 
 ```bash
-node --test                 # full suite: 277 tests (276 pass, 1 opt-in skip)
+node --test                 # full suite: 279 tests (278 pass, 1 opt-in skip)
 ```
 
 - All tests run **offline** with a deterministic mock provider — no key, no cost.
