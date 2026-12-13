@@ -120,6 +120,10 @@ export default function UniverseHome({ paused = false }) {
         </section>
       )}
 
+      {hidden && enabled && (
+        <p className="universe-note">This tab is in the background, so the 3D scene is paused to save power. Everything still works.</p>
+      )}
+
       {(reduced || lowPower || !webgl) && enabled && (
         <p className="universe-note">
           A calm 2D universe is shown because {reduced ? 'reduced motion is on' : lowPower ? 'this device needs lighter graphics' : '3D is unavailable here'}.
